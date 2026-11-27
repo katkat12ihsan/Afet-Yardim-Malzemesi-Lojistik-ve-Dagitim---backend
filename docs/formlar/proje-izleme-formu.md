@@ -2,7 +2,7 @@
 
 | Öğrenci | Numara | Proje (Kod/Ad) | Tarih |
 |---|---|---|---|
-| İhsan Katkat | 251161036 | P16 · Afet Yardım Malzemesi Lojistik ve Dağıtım | 18.11.2026 |
+| İhsan Katkat | 251161036 | P16 · Afet Yardım Malzemesi Lojistik ve Dağıtım | 27.11.2026 |
 
 | Modül | Planlanan Hafta | Durum | Tamamlanma % | Not |
 |---|---|---|---|---|
@@ -14,6 +14,6 @@
 | İhtiyaç eşleştirme | 7 | Tamamlandı | 100 | En yakın depo önerisi, fazla/eksik, Stok–Talep Dengesi, dağıtım durumu (E1–E9) |
 | **Ara sürüm entegrasyonu (vize)** | 8 | Tamamlandı | 100 | `v0.6.0` etiketi; uçtan uca entegrasyon testi; 2 entegrasyon hatası düzeltildi (K9, K7); 101 + 5 test |
 | Rota / dağıtım planı (harita API) | 9 | Tamamlandı | 100 | OpenRouteService; 9 hata türü, önbellek, hız sınırı; servis yoksa kuş uçuşu tahmin; Rota sayfası ve çizim; 22 + 1 test. Geçerli anahtarla canlı deneme öğrenci anahtarı tanımlayınca yapılacak |
-| Yapay zekâ önerisi | 10 | Planlandı | 0 | |
+| Yapay zekâ önerisi | 10 | Tamamlandı | 100 | Claude (JSON şeması), istem v1, doğrulama D1–D6 + uyarılar, kural tabanlı yedek, şeffaflık kaydı, öneri sayfası; 27 + 1 test. Geçerli anahtarla canlı deneme öğrenci anahtarı tanımlayınca yapılacak |
 | Takip | 11 | Planlandı | 5 | Dağıtım durumları ve kısıtı hazır |
 | Şeffaflık raporu ve bildirimler | 12 | Planlandı | 0 | |

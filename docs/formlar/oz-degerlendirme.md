@@ -157,3 +157,25 @@ Koordinat sırası: ORS önce boylamı istiyor, bizim uygulamada her yerde önce
 
 **Bir sonraki adım için planım:**
 Hafta 10: yapay zekâ bileşeni. İhtiyaç önceliği, nüfus ve stok verisine göre dağıtım önceliği ve rota önerisi; yapay zekâ çıktısını doğrulamak ve kural tabanlı öneriyle karşılaştırmak.
+
+---
+
+## Hafta 10
+
+**Bu hafta tamamladığım işler:**
+Yapay Zekâ Önerisi modülünü yaptım. Açık talepler (öncelik, nüfus, bekleme, stok, rota) Claude'a gönderiliyor; model talepleri öncelik sırasına koyup her birine kısa gerekçe yazıyor. Çıktıyı kendi kurallarımla (D1–D6) denetliyorum: uydurma, eksik ya da çift talep, tutarsız puan varsa öneriyi reddedip kural tabanlı sırayı gösteriyorum. Anahtar yoksa ya da servis hata verirse de kural tabanlı sıra çıkıyor. Her istek bir kayıt tablosuna yazılıyor. Seçilen talep için dağıtımı onayla planlayabiliyorum.
+
+**Yeni öğrendiğim kavram/teknoloji:**
+LLM API'si (sistem istemi, mesaj, token, düşünme derinliği), yapılandırılmış çıktı (JSON şeması), istem tasarımı ve istemin sürümlenmesi. Yapay zekâ çıktısının biçimini şemanın, anlamını ise benim kodumun denetlemesi gerektiği. Bir de arayüzün donmaması için uzun işi ayrı bir iş parçacığında çalıştırmak.
+
+**Yapay zekâdan nerede ve nasıl yararlandım:**
+Claude ile istemi ve çıktı şemasını tasarladık, SDK'nın hata türlerini çıkardık, doğrulama kurallarını ve testleri yazdık. Hangi ölçütlerin hangi sırayla önemli olduğuna, kural tabanlı yöntemin her zaman açık kalmasına ve planlamanın insan onayıyla olmasına ben karar verdim. Ayrıntılar AI günlüğünde (Kayıt 22–23; ürünün istemi Kayıt 23'te).
+
+**En çok zorlandığım nokta ve nasıl aştım:**
+Yapay zekâ yanıtını beklerken pencere donuyordu riski: Claude bir dakikaya kadar düşünebiliyor. İsteği ayrı iş parçacığına aldım; ama SQLite bağlantısı iş parçacıkları arasında paylaşılamıyor. Servisi üç adıma böldüm: veritabanı işleri ana iş parçacığında, yalnızca ağ isteği ayrı iş parçacığında. Bir de testte sıra–puan tutarlılığı kuralı (D6) kendi test verimi reddetti; kod değil test yanlıştı.
+
+**Kendi kodumu açıklama düzeyim (1–5) ve gerekçesi:** 4
+İstemi, şemayı, doğrulama kurallarını ve hata durumlarını satır satır anlatabiliyorum; kural tabanlı puan formülünü kendim hesaplayabiliyorum. İş parçacığı ile kuyruk arasındaki bekleme döngüsünü daha az iyi biliyorum.
+
+**Bir sonraki adım için planım:**
+Hafta 11: Takip ve Şeffaflık modülü. Bağışın hangi depoya girip hangi dağıtımla nereye ulaştığını izlemek, teslim onayı ve şeffaf görünüm.

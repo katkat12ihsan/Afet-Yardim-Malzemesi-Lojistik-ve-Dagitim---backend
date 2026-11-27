@@ -199,3 +199,21 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `backend/services/rota_servisi.py`, `007_rota_onbellek.sql`, `RotaOnbellekRepository`; frontend `rota_sayfasi.py` (liste, mesafe/süre, Canvas çizimi, uyarı, durum düğmeleri); `tests/test_rota.py` (22 test, sahte gönderici ve yerel sunucuyla gerçek zaman aşımı), arayüz testi.
 - **Benim kararım / doğrulamam:** Tahmini önbelleğe yazmamaya karar verdim (servis düzelince gerçek rota gelsin). Eşleştirme sıralamasını bilerek kuş uçuşu bıraktım: her öneri depo sayısı kadar istek demek. Harita karosu (tkintermapview) yerine Canvas çizimini seçtim; ek paket ve ikinci bir dış servis gerekmesin. Bir test Windows'ta kapalı porta bağlanmanın 2 sn sürmesi yüzünden zaman aşımı veriyordu; işletim sistemine bağlı olduğu için kaldırdım, bağlantı hatası sahte gönderiyle deneniyor. Tahmini mesafe elle hesaplanıp (53,6 km × 1,3 = 69,7 km) ekranla karşılaştırıldı. 134 backend + 6 arayüz testi geçiyor.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Hafta 10 — Yapay Zekâ Bileşeni: Dağıtım Önceliği ve Rota Önerisi
+
+### Kayıt 22 — LLM API entegrasyonu, çıktı doğrulama ve kural tabanlı yedek
+- **Tarih:** 27.11.2026
+- **Araç:** Claude
+- **İstem:** "Açık talepleri dağıtım önceliğine göre sıralayan bir yapay zekâ bileşeni kur: resmi Anthropic SDK, yapılandırılmış JSON çıktı, her hata türü ayrı. Yapay zekâ çıktısını kontrol eden kurallar yaz (uydurma, eksik, çift, sıra, puan, gerekçe); bozuksa ya da yanıt yoksa kural tabanlı sıraya dön. Her isteği kaydet. Arayüz beklerken donmasın."
+- **Çıktı:** `backend/entegrasyon/yapay_zeka.py` (`ClaudeIstemcisi`, 11 hata türü); `backend/services/oncelik_servisi.py` (`girdi_hazirla`, `kural_puani`, `cikti_dogrula` D1–D6 + uyarılar, `sonuclandir`, `dagitimi_planla`); `008_yapay_zeka_kaydi.sql`; `RotaServisi.depo_nokta_rotasi`; frontend `oneri_sayfasi.py` (ayrı iş parçacığı + kuyruk); `tests/test_oncelik.py` (27) ve arayüz testi.
+- **Benim kararım / doğrulamam:** Kural tabanlı yöntemi yedek ve karşılaştırma ölçütü olarak her zaman açık tuttum; yapay zekâ yalnızca sırayı önerir, dağıtımı insan onaylar. Şemaya ek olarak kod doğrulaması istedim (şema uydurma id'yi yakalayamaz). Tanınmayan istisnanın yutulmamasını istedim. Öneri hazırlanırken harita servisine yeni istek gönderilmemesini seçtim (hız sınırı, bekleme). Testte D6 kuralı kendi test verimi reddetti; kod değil test düzeltildi. Gerçek API'ye geçersiz anahtarla istek gönderildi: 401 `anahtar_gecersiz` olarak yakalandı, ekranda kural tabanlı sıra ve nedeni göründü. Geçerli anahtarla canlı deneme anahtarı tanımlayınca yapılacak. 161 backend + 7 arayüz testi geçiyor.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E (satır satır: `sozlu-hazirlik/hafta-10.md`)
+
+### Kayıt 23 — Ürünün istemi (v1) ve çıktı şeması
+- **Tarih:** 27.11.2026
+- **Araç:** Claude
+- **İstem:** "Afet lojistiği için dağıtım önceliği istemi tasarla: ölçütler önem sırasıyla (hayati risk ve malzeme türü, nüfus, bekleme, karşılanabilirlik, rota süresi), ölçülebilir kurallar, kişisel veri yok, veri etiketli JSON. Çıktı şeması: talep_id, sira, puan, gerekce + genel değerlendirme."
+- **Çıktı:** `SISTEM_ISTEMI` ve `CIKTI_SEMASI` (`oncelik_servisi.py`), `ISTEM_SURUMU = "v1"`; kullanıcı mesajı `<talepler>` etiketi içinde id sıralı JSON (`OncelikGirdisi.istem_metni`); belge: `docs/Yapay-Zeka-Bileseni.md` §4.
+- **Benim kararım / doğrulamam:** Ölçütlerin sırasını ve "stok yoksa listede tut ama hayati değilse üste koyma" kuralını ben belirledim. İstemdeki her kuralın kodda da (D1–D6) denetlenmesini istedim: istem söyler, kod kontrol eder. Biçimi istemle değil JSON şemasıyla sabitledim. Aynı verinin her seferinde aynı istemi üretmesi testle doğrulandı; modele giden alanların listesi testle sabitlendi (kişisel veri yok). İstem değişirse sürüm artırılacak.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

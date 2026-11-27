@@ -5,6 +5,7 @@ from .kullanici import (
 )
 from .rota import RotaOnbellekRepository
 from .stok import StokHareketiRepository, StokRepository
+from .yapay_zeka import YapayZekaKaydiRepository
 from .varliklar import (
     BagisciRepository,
     BagisKalemiRepository,
@@ -23,5 +24,5 @@ __all__ = [
     "DagitimKalemiRepository", "DagitimRepository", "DepoRepository",
     "IhtiyacNoktasiRepository", "IhtiyacTalebiRepository", "KategoriRepository",
     "KullaniciRepository", "MalzemeRepository", "OturumRepository", "ParolaSifirlamaRepository", "RolDegisikligiRepository", "RotaOnbellekRepository", "StokHareketiRepository",
-    "StokRepository",
+    "StokRepository", "YapayZekaKaydiRepository",
 ]

@@ -10,12 +10,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "afet-lojistik-backend"
-version = "0.7.0"
+version = "0.8.0"
 description = "P16 Afet Yardım Malzemesi Lojistik ve Dağıtım - backend (varlık, iş ve veri erişim katmanları)"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "İhsan Katkat" }]
-dependencies = []   # yalnızca Python standart kütüphanesi (sqlite3, hashlib, secrets, urllib, json)
+# Hafta 10: yapay zekâ bileşeni için resmi Anthropic SDK (Claude). Diğer her şey standart kütüphane
+# (sqlite3, hashlib, secrets, urllib, json). SDK kurulu değilse uygulama kural tabanlı öneriyle çalışır.
+dependencies = ["anthropic>=2.14,<3"]
 
 [tool.setuptools.packages.find]
 include = ["backend*"]

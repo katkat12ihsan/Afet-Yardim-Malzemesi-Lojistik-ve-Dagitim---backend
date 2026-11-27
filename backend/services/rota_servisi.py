@@ -53,7 +53,7 @@ KAYNAK_TAHMIN = "Tahmini (kuş uçuşu × 1,3)"
 
 @dataclass(frozen=True)
 class RotaBilgisi:
-    dagitim_id: int
+    dagitim_id: Optional[int]                       # depo -> nokta rotasında (Hafta 10) None
     depo: str
     nokta: str
     baslangic: Koordinat
@@ -148,13 +148,29 @@ class RotaServisi:
         dagitim = DagitimRepository(self._baglanti).getir(dagitim_id)
         if dagitim is None:
             raise DogrulamaHatasi("Dağıtım bulunamadı.")
-        depo = DepoRepository(self._baglanti).getir(dagitim.depo_id)
-        nokta = IhtiyacNoktasiRepository(self._baglanti).getir(dagitim.ihtiyac_noktasi_id)
+        return self._rota(dagitim.id, dagitim.depo_id, dagitim.ihtiyac_noktasi_id, yeniden_sor)
+
+    def depo_nokta_rotasi(self, token: str, depo_id: int, nokta_id: int,
+                          servise_sor: bool = True) -> RotaBilgisi:
+        """Bir depodan bir ihtiyaç noktasına rota (dağıtım olmadan; Hafta 10 öncelik önerisi).
+
+        servise_sor=False: yalnızca önbellek, yoksa kuş uçuşu tahmin. Öneri birçok talep için
+        rota ister; servise gidilmezse arayüz beklemez ve hız sınırı harcanmaz.
+        """
+        self._yetki(token)
+        return self._rota(None, depo_id, nokta_id, yeniden_sor=False, servise_sor=servise_sor)
+
+    def _rota(self, dagitim_id: Optional[int], depo_id: int, nokta_id: int, yeniden_sor: bool,
+              servise_sor: bool = True) -> RotaBilgisi:
+        depo = DepoRepository(self._baglanti).getir(depo_id)
+        nokta = IhtiyacNoktasiRepository(self._baglanti).getir(nokta_id)
+        if depo is None or nokta is None:
+            raise DogrulamaHatasi("Depo ya da ihtiyaç noktası bulunamadı.")
         if None in (depo.enlem, depo.boylam, nokta.enlem, nokta.boylam):
             raise DogrulamaHatasi(f"{depo.ad} ya da {nokta.ad} için koordinat girilmemiş; rota hesaplanamaz.")
         bas, bit = (depo.enlem, depo.boylam), (nokta.enlem, nokta.boylam)
         anahtar = _koordinat_anahtari(bas, bit)
-        temel = dict(dagitim_id=dagitim.id, depo=depo.ad, nokta=nokta.ad, baslangic=bas, bitis=bit)
+        temel = dict(dagitim_id=dagitim_id, depo=depo.ad, nokta=nokta.ad, baslangic=bas, bitis=bit)
 
         # 2) önbellek
         kayit = self._onbellek.getir(depo.id, nokta.id)
@@ -164,13 +180,18 @@ class RotaServisi:
             return RotaBilgisi(**temel, mesafe_km=kayit["mesafe_km"], sure_dk=kayit["sure_dk"],
                                kaynak=KAYNAK_ONBELLEK, geometri=geometri)
 
+        if not servise_sor:
+            km, dk = tahmini_rota(bas, bit)
+            return RotaBilgisi(**temel, mesafe_km=km, sure_dk=dk, kaynak=KAYNAK_TAHMIN,
+                               uyari="Önbellekte rota yok; kuş uçuşu tahmin.", geometri=(bas, bit))
+
         # 3) harita servisi
         try:
             rota = self._istemci.rota(bas, bit)
         except HaritaApiHatasi as hata:
             # 4) geri dönüş: uygulama çalışmaya devam eder, kullanıcı nedenini görür
             if hata.tur != ANAHTAR_YOK:
-                _log.warning("Rota alınamadı (dağıtım #%s): %s %s", dagitim.id, hata.tur, hata.ayrinti)
+                _log.warning("Rota alınamadı (%s -> %s): %s %s", depo.ad, nokta.ad, hata.tur, hata.ayrinti)
             km, dk = tahmini_rota(bas, bit)
             return RotaBilgisi(**temel, mesafe_km=km, sure_dk=dk, kaynak=KAYNAK_TAHMIN,
                                uyari=f"{hata} Kuş uçuşu tahmin gösteriliyor.", geometri=(bas, bit))

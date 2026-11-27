@@ -7,12 +7,13 @@ bağımlılık yönü (Arayüz -> İş -> Veri) korunur.
 Hafta 8: her modülün durumu (Hazır / Kısmen / Planlandı) eklendi; ana panel
 vize ara sürümünde hangi modülün kullanılabilir olduğunu gösterir.
 Hafta 9: Rota / Dağıtım Planı "Hazır" (harita/rota API entegrasyonu).
+Hafta 10: Yapay Zekâ Önerisi "Hazır" (Claude ile dağıtım önceliği; kural tabanlı yedek).
 """
 
 from dataclasses import dataclass
 
 HAZIR, KISMEN, PLANLANDI = "Hazır", "Kısmen", "Planlandı"
-GUNCEL_HAFTA = 9                    # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
+GUNCEL_HAFTA = 10                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
 
 
 @dataclass(frozen=True)
@@ -35,7 +36,8 @@ _MODULLER = (
                  "Dağıtımların karayolu mesafesi, süresi ve rota çizimi (OpenRouteService); "
                  "servis yoksa kuş uçuşu tahmin.", HAZIR),
     ModulBilgisi("oneri", "Yapay Zekâ Önerisi", 10,
-                 "İhtiyaç ve stok verisine göre dağıtım önceliği ve rota önerisi."),
+                 "Claude ile gerekçeli dağıtım önceliği ve rota; çıktı doğrulanır, "
+                 "yoksa kural tabanlı öncelik.", HAZIR),
     ModulBilgisi("takip", "Takip", 11,
                  "Dağıtım kayıtlarının durum takibi (Planlandı/Yolda/Teslim)."),
     ModulBilgisi("rapor", "Şeffaflık Raporu", 12,

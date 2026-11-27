@@ -15,7 +15,7 @@ Durum: Planlandı / Devam / Tamamlandı / Gecikti
 | 7 | Çekirdek Modül B: Bağış girişi + ihtiyaç eşleştirme | Ara demo, modüllerin entegrasyonu | Tamamlandı |
 | 8 | VİZE: ara sürüm + sözlü | Etiketli sürüm (`v0.6.0`), uçtan uca entegrasyon, demo senaryosu | Tamamlandı |
 | 9 | Harici API: harita / rota | Depo → ihtiyaç noktası rota/mesafe (OpenRouteService), hata yönetimi, `v0.7.0` | Tamamlandı |
-| 10 | Yapay zekâ bileşeni | Dağıtım önceliği ve rota önerisi | Planlandı |
+| 10 | Yapay zekâ bileşeni | Dağıtım önceliği ve rota önerisi (Claude, çıktı doğrulama, kural tabanlı yedek), `v0.8.0` | Tamamlandı |
 | 11 | İleri modül: takip ve şeffaflık | Dağıtım durum takibi, bağıştan teslime izlenebilirlik | Planlandı |
 | 12 | Raporlama / bildirim | Dağıtım raporu, kritik stok bildirimi | Planlandı |
 | 13 | Test ve hata ayıklama | Test kapsamının artırılması | Planlandı |

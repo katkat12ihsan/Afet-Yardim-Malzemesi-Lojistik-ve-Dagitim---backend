@@ -9,6 +9,23 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [0.8.0] — 27.11.2026 · Hafta 10 · Yapay Zekâ Bileşeni: Dağıtım Önceliği ve Rota Önerisi (etiket: `v0.8.0`)
+
+Açık talepleri dağıtım önceliğine göre sıralayan, her sıraya gerekçe yazan ve öneri deposundan noktaya rotayı gösteren bileşen. Claude çıktısı doğrulanır; doğrulanamazsa ya da alınamazsa kural tabanlı sıra. Ayrıntı: [docs/Yapay-Zeka-Bileseni.md](docs/Yapay-Zeka-Bileseni.md).
+
+### Eklenenler
+- `backend/entegrasyon/yapay_zeka.py`: `ClaudeIstemcisi` (resmi `anthropic` SDK; `output_config.format` JSON şeması + `effort`; `fallbacks: "default"` reddetme yedeği; zaman aşımı 90 sn, 1 yeniden deneme). `YapayZekaHatasi` ve 11 hata türü (anahtar yok/geçersiz, paket yok, hız sınırı, zaman aşımı, bağlantı, istek hatası, servis hatası, reddedildi, kesildi, bozuk yanıt). Tanınmayan istisna yutulmaz.
+- `backend/services/oncelik_servisi.py`: `OncelikServisi` — `girdi_hazirla` (açık talepler + eşleştirme önerisi + rota), kural tabanlı puan, `SISTEM_ISTEMI` (sürüm `v1`) ve `CIKTI_SEMASI`, `yapay_zekaya_sor` (veritabanına dokunmaz), `cikti_dogrula` (D1–D6 + uyarılar), `sonuclandir`, `kayitlar`, `dagitimi_planla` (insan onayıyla).
+- `RotaServisi.depo_nokta_rotasi` (dağıtımsız depo → nokta rotası; önbellek ya da tahmin).
+- `008_yapay_zeka_kaydi.sql`, `YapayZekaKaydiRepository`: her öneri isteğinin silinmeyen kaydı (girdi, ham çıktı, durum, neden, süre, token).
+- Ayarlar: `LLM_API_ANAHTARI` (boşsa `ANTHROPIC_API_KEY`), `LLM_MODEL` (`claude-opus-5-5`), `LLM_EFOR` (`medium`), `LLM_ZAMAN_ASIMI_SN` (90).
+- `tests/test_oncelik.py`: 27 test (sahte SDK; SDK'nın gerçek hata sınıfları). Toplam 161.
+
+### Değişenler
+- Bağımlılık: `anthropic>=2.14,<3` (ilk dış paket). SDK kurulu değilse uygulama kural tabanlı öneriyle çalışır.
+- Yapay Zekâ Önerisi modülü **Hazır** (`modul_servisi.GUNCEL_HAFTA = 10`).
+- `RotaBilgisi.dagitim_id` artık isteğe bağlı (depo → nokta rotasında boş).
+
 ## [0.7.0] — 18.11.2026 · Hafta 9 · Harici API: Harita / Rota (etiket: `v0.7.0`)
 
 Dağıtımın deposundan ihtiyaç noktasına karayolu mesafesi, süresi ve rotası OpenRouteService'ten. Ayrıntı: [docs/Rota-API.md](docs/Rota-API.md).

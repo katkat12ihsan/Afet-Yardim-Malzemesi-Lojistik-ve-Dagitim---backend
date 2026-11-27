@@ -15,7 +15,9 @@ description = "P16 Afet Yardım Malzemesi Lojistik ve Dağıtım - backend (varl
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "İhsan Katkat" }]
-dependencies = []   # yalnızca Python standart kütüphanesi (sqlite3, hashlib, secrets, urllib, json)
+# Hafta 10: yapay zekâ bileşeni için resmi Anthropic SDK (Claude). Diğer her şey standart kütüphane
+# (sqlite3, hashlib, secrets, urllib, json). SDK kurulu değilse uygulama kural tabanlı öneriyle çalışır.
+dependencies = ["anthropic>=2.14,<3"]
 
 [tool.setuptools.packages.find]
 include = ["backend*"]

@@ -78,5 +78,10 @@ HARITA_ZAMAN_ASIMI_SN = float(ayar("HARITA_ZAMAN_ASIMI_SN", "6"))   # yanıt gel
 HARITA_DAKIKALIK_ISTEK = int(ayar("HARITA_DAKIKALIK_ISTEK", "30"))  # istemci tarafı hız sınırı (servis: 40/dk)
 ROTA_ONBELLEK_GUN = 7               # aynı depo-nokta rotası bu kadar gün yeniden sorulmaz
 
-# Hafta 10'da kullanılacak
-LLM_API_ANAHTARI = ayar("LLM_API_ANAHTARI")
+# Hafta 10 - Yapay zekâ bileşeni: Claude (Anthropic) ile dağıtım önceliği önerisi.
+# Anahtar yoksa ya da yapay zekâ hata verirse kural tabanlı öncelik sıralaması kullanılır.
+# LLM_API_ANAHTARI boşsa Anthropic SDK'sının standart değişkeni ANTHROPIC_API_KEY de okunur.
+LLM_API_ANAHTARI = ayar("LLM_API_ANAHTARI") or ayar("ANTHROPIC_API_KEY")
+LLM_MODEL = ayar("LLM_MODEL", "claude-opus-5-5")
+LLM_EFOR = ayar("LLM_EFOR", "medium")                         # low | medium | high (düşünme derinliği)
+LLM_ZAMAN_ASIMI_SN = float(ayar("LLM_ZAMAN_ASIMI_SN", "90"))  # yanıt gelmezse en fazla bu kadar beklenir

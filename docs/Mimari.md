@@ -16,16 +16,18 @@ flowchart TB
     end
     subgraph INT["Entegrasyon — backend/entegrasyon"]
         H1[harita_api.py: OpenRouteService<br/>REST, zaman aşımı, hata türleri]
+        H2[yapay_zeka.py: Claude<br/>anthropic SDK, JSON şeması, hata türleri]
     end
     subgraph DAL["Veri Erişim Katmanı — backend/data"]
         D1[database.py: bağlantı<br/>repository sınıfları: CRUD]
     end
     DB[(SQLite<br/>afet_lojistik.db)]
     M[[Varlık Katmanı — backend/models<br/>Malzeme, Bağış, Depo, İhtiyaçNoktası, Dağıtım ...]]
-    EXT[/Harici servisler: Harita-Rota API · LLM API Hafta 10/]
+    EXT[/Harici servisler: Harita-Rota API · Claude API/]
 
     K --> AP --> S1 --> D1 --> DB
     S1 --> H1 -- HTTPS --> EXT
+    S1 --> H2 -- HTTPS --> EXT
     AP -.- M
     S1 -.- M
     D1 -.- M
@@ -98,6 +100,7 @@ Vize haftasında modüller uçtan uca birleştirildi. Her modül kendi servis s�
 | Bağış (7) | `BagisServisi` | bagisci, bagis, bagis_kalemi | Envanter (`stok_hareketi_uygula`, `miktari_dogrula`, `depo_sahipligi`) |
 | Eşleştirme ve dağıtım (7) | `EslestirmeServisi` | ihtiyac_talebi, dagitim, dagitim_kalemi | Envanter (stok, çıkış/iade yolu); depo ve ihtiyaç noktası koordinatları |
 | Rota (9) | `RotaServisi` | rota_onbellek | Dağıtım, depo ve nokta koordinatları; **harita servisi** (`OrsIstemcisi`) |
+| Yapay zekâ önerisi (10) | `OncelikServisi` | yapay_zeka_kaydi | Eşleştirme (talepler, öneri, planlama), Rota (`depo_nokta_rotasi`), **Claude** (`ClaudeIstemcisi`) |
 | Panel (3–8) | `OzetServisi`, `modul_servisi` | — (yalnızca okur) | talep durumları, kritik stok, modül durumu |
 
 ```mermaid
@@ -140,3 +143,16 @@ flowchart LR
 ```
 
 Ayrıntı: [Rota-API.md](Rota-API.md).
+
+## Yapay zekâ bileşeni (Hafta 10)
+
+`OncelikServisi` üç adımlıdır ve adımlar bilerek ayrıdır: `girdi_hazirla` (veritabanı) → `yapay_zekaya_sor` (yalnızca ağ, ayrı iş parçacığında çalışabilir) → `sonuclandir` (doğrulama, kural tabanlı yedek, kayıt). Böylece arayüz yapay zekâyı beklerken donmaz ve SQLite bağlantısı iş parçacıkları arasında paylaşılmaz. Ayrıntı: [Yapay-Zeka-Bileseni.md](Yapay-Zeka-Bileseni.md).
+
+```mermaid
+flowchart LR
+    O[oneri_sayfasi.py] -->|ana iş parçacığı| G[girdi_hazirla]
+    G --> E[EslestirmeServisi.oneri] & R[RotaServisi.depo_nokta_rotasi]
+    O -->|ayrı iş parçacığı| Y[yapay_zekaya_sor] --> C[ClaudeIstemcisi] -->|HTTPS| API[/Claude API/]
+    O -->|ana iş parçacığı| S[sonuclandir: D1-D6] --> K[(yapay_zeka_kaydi)]
+    S -. geçersiz / hata .-> KT[kural tabanlı sıra]
+```

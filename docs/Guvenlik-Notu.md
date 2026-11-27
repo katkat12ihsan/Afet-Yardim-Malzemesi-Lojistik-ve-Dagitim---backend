@@ -16,6 +16,7 @@
 | Hassas alanların sızması | `Kullanici.parola_hash` ve `Oturum.token_hash` `repr` dışında tutulur (log/print'te görünmez); Kullanıcılar sayfasında gösterilmez | `models/entities.py` |
 | SQL injection | Tüm değerler `?` parametresiyle gönderilir | `repositories/temel.py` |
 | Gizli bilgiler (API anahtarı, Hafta 9) | Anahtar ortam değişkeninden ya da **depo dışındaki** `~/AfetLojistik/.env` dosyasından okunur (hiçbir depo klasöründe değil); `.env` ve veritabanı dosyası ayrıca `.gitignore`'da; depoda yalnızca boş `.env.example`. Anahtar URL'ye değil `Authorization` başlığına konur; `repr`, hata mesajı ve log kayıtlarına girmez (testli) | `config.py`, `entegrasyon/harita_api.py`, `.gitignore` |
+| Yapay zekâ (Hafta 10) | Anthropic anahtarı aynı yoldan (`LLM_API_ANAHTARI` ya da `ANTHROPIC_API_KEY`); `repr`'de gizli. Modele **kişisel veri gönderilmez** (nokta adı, malzeme, sayılar). Yapay zekâ çıktısı doğrulanır (D1–D6), uydurma talep işlenmez; karar ve dağıtım planlama insan onayıyla. Her istek silinmeyen kayıtta (`yapay_zeka_kaydi`) | `entegrasyon/yapay_zeka.py`, `services/oncelik_servisi.py` |
 
 ## Rol – modül yetki tablosu
 

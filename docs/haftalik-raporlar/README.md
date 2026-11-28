@@ -15,5 +15,6 @@ Her hafta için iki belge vardır, ikisi de **Word** ve **PDF** olarak:
 | 8 | VİZE: Ara Sürüm, Entegrasyon | [Markdown](hafta-08.md) · [Word](word/Hafta-08-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-08-Ilerleme-Raporu.pdf) | Kayıt 17–18 · [Word](word/Hafta-08-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-08-AI-Kullanim-Gunlugu.pdf) |
 | 9 | Harici API Entegrasyonu: Harita / Rota | [Markdown](hafta-09.md) · [Word](word/Hafta-09-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-09-Ilerleme-Raporu.pdf) | Kayıt 20–21 · [Word](word/Hafta-09-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-09-AI-Kullanim-Gunlugu.pdf) |
 | 10 | Yapay Zekâ Bileşeni: Dağıtım Önceliği ve Rota Önerisi | [Markdown](hafta-10.md) · [Word](word/Hafta-10-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-10-Ilerleme-Raporu.pdf) | Kayıt 22–23 · [Word](word/Hafta-10-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-10-AI-Kullanim-Gunlugu.pdf) |
+| 11 | İleri Modül: Takip ve Şeffaflık | [Markdown](hafta-11.md) · [Word](word/Hafta-11-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-11-Ilerleme-Raporu.pdf) | Kayıt 24–25 · [Word](word/Hafta-11-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-11-AI-Kullanim-Gunlugu.pdf) |
 
 Tüm haftaların AI kayıtları tek dosyada: [ai-kullanim-gunlugu.md](../ai-kullanim-gunlugu.md). Word ve PDF sürümleri bu dosyadan haftalara bölünerek üretilir; günlükte bir değişiklik olursa belgeler yeniden üretilir.

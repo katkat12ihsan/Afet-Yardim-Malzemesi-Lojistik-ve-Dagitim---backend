@@ -16,7 +16,7 @@ Durum: Planlandı / Devam / Tamamlandı / Gecikti
 | 8 | VİZE: ara sürüm + sözlü | Etiketli sürüm (`v0.6.0`), uçtan uca entegrasyon, demo senaryosu | Tamamlandı |
 | 9 | Harici API: harita / rota | Depo → ihtiyaç noktası rota/mesafe (OpenRouteService), hata yönetimi, `v0.7.0` | Tamamlandı |
 | 10 | Yapay zekâ bileşeni | Dağıtım önceliği ve rota önerisi (Claude, çıktı doğrulama, kural tabanlı yedek), `v0.8.0` | Tamamlandı |
-| 11 | İleri modül: takip ve şeffaflık | Dağıtım durum takibi, bağıştan teslime izlenebilirlik | Planlandı |
+| 11 | İleri modül: takip ve şeffaflık | Takip kaydı, teslim onayı (T1–T6), bağış izi (takip kodu), şeffaflık özeti, `v0.9.0` | Tamamlandı |
 | 12 | Raporlama / bildirim | Dağıtım raporu, kritik stok bildirimi | Planlandı |
 | 13 | Test ve hata ayıklama | Test kapsamının artırılması | Planlandı |
 | 14 | Dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı | README + teknik doküman + çalıştırılabilir paket | Planlandı |

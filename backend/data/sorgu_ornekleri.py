@@ -14,7 +14,7 @@ from backend.data.repositories import (
     BagisKalemiRepository, BagisRepository, DepoRepository, IhtiyacTalebiRepository,
     KategoriRepository, MalzemeRepository, StokRepository,
 )
-from backend.models import BagisKalemi, IhtiyacTalebi, Malzeme
+from backend.models import Bagis, BagisKalemi, IhtiyacTalebi, Malzeme
 
 TABLOLAR = ["kategori", "malzeme", "depo", "ihtiyac_noktasi", "bagisci", "bagis",
             "bagis_kalemi", "stok", "ihtiyac_talebi", "dagitim", "dagitim_kalemi"]
@@ -95,12 +95,15 @@ def main() -> None:
              "INSERT INTO dagitim (depo_id, ihtiyac_noktasi_id, planlanan_tarih, durum) "
              "VALUES (1, 1, '2026-10-09T08:00', 'Teslim edildi')"))
 
-    kalem_once = baglanti.execute("SELECT COUNT(*) FROM bagis_kalemi WHERE bagis_id = ?",
-                                  (ilk_bagis.id,)).fetchone()[0]
-    BagisRepository(baglanti).sil(ilk_bagis.id)
-    kalem_sonra = baglanti.execute("SELECT COUNT(*) FROM bagis_kalemi WHERE bagis_id = ?",
-                                   (ilk_bagis.id,)).fetchone()[0]
-    print(f"  [OK] Bağış silinince kalemleri de silindi (ON DELETE CASCADE): {kalem_once} -> {kalem_sonra}")
+    dene("Stoğa girmiş bağışı silmek (takip kaydı, ON DELETE RESTRICT - Hafta 11)",
+         lambda: BagisRepository(baglanti).sil(ilk_bagis.id))
+    # Henüz stoğa işlenmemiş bir bağış ise kalemleriyle birlikte silinir
+    yeni = BagisRepository(baglanti).ekle(Bagis(ilk_bagis.bagisci_id, ilk_bagis.depo_id, datetime.now()))
+    BagisKalemiRepository(baglanti).ekle(BagisKalemi(yeni.id, ilk_malzeme.id, 3))
+    kalem_once = baglanti.execute("SELECT COUNT(*) FROM bagis_kalemi WHERE bagis_id = ?", (yeni.id,)).fetchone()[0]
+    BagisRepository(baglanti).sil(yeni.id)
+    kalem_sonra = baglanti.execute("SELECT COUNT(*) FROM bagis_kalemi WHERE bagis_id = ?", (yeni.id,)).fetchone()[0]
+    print(f"  [OK] Stoğa işlenmemiş bağış silinince kalemleri de silindi (ON DELETE CASCADE): {kalem_once} -> {kalem_sonra}")
 
     baglanti.rollback()
     print("\nDemo değişiklikleri geri alındı (ROLLBACK); veritabanı değişmedi.")

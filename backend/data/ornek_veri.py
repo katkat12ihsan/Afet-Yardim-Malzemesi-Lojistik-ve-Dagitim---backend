@@ -113,8 +113,11 @@ DAGITIMLAR = [
 # Bu durumlardaki dağıtımların malzemesi depodan çıkmış sayılır
 STOKTAN_DUSEN = {DagitimDurumu.YOLDA, DagitimDurumu.TESLIM_EDILDI}
 
-# Açılış hareketlerinin tarihi: örnek verideki son bağış/dağıtımdan sonra
-ACILIS_TARIHI = datetime(2026, 10, 9, 18, 0)
+# Hafta 11: örnek veride stok açılış devriyle değil, gerçek hareket zinciriyle kurulur:
+# her bağış kalemi bir "Giriş" (bagis_id), yola çıkmış her dağıtım kalemi bir "Çıkış"
+# (dagitim_id) hareketi. Böylece "bu bağış nereye gitti?" sorusu örnek veride de izlenir.
+# Teslim edilmiş örnek dağıtımların teslim onayı (tam teslim) da oluşturulur.
+TESLIM_ALAN = "Kriz masası sorumlusu"
 
 
 def _zaman(metin: str) -> datetime:
@@ -142,6 +145,7 @@ def ornek_veri_yukle(baglanti: sqlite3.Connection) -> bool:
     bagisci_ids = [BagisciRepository(baglanti).ekle(b).id for b in BAGISCILAR]
 
     stok = defaultdict(float)  # (depo_id, malzeme_adı) -> miktar
+    hareketler = []            # (tarih, depo_id, malzeme_adı, değişim, açıklama, bagis_id, dagitim_id)
 
     bagis_repo, kalem_repo = BagisRepository(baglanti), BagisKalemiRepository(baglanti)
     for bagisci_sira, depo_sira, tarih, aciklama, kalemler in BAGISLAR:
@@ -151,6 +155,8 @@ def ornek_veri_yukle(baglanti: sqlite3.Connection) -> bool:
             kalem_repo.ekle(BagisKalemi(bagis.id, malzeme_id[malzeme_adi], miktar,
                                         date.fromisoformat(skt) if skt else None))
             stok[(depo_ids[depo_sira], malzeme_adi)] += miktar
+            hareketler.append((_zaman(tarih), depo_ids[depo_sira], malzeme_adi, miktar,
+                               f"Bağış #{bagis.id} - {BAGISCILAR[bagisci_sira].ad}", bagis.id, None))
 
     talep_repo = IhtiyacTalebiRepository(baglanti)
     talep_id = {}                                  # (nokta sırası, malzeme adı) -> talep id
@@ -161,27 +167,45 @@ def ornek_veri_yukle(baglanti: sqlite3.Connection) -> bool:
             talep_id.setdefault((nokta_sira, malzeme_adi), talep.id)
 
     dagitim_repo, dk_repo = DagitimRepository(baglanti), DagitimKalemiRepository(baglanti)
+    teslimler = []             # (dagitim_id, teslim tarihi, [(dagitim_kalemi_id, miktar)])
     for depo_sira, nokta_sira, planlanan, teslim, durum, plaka, kalemler in DAGITIMLAR:
         dagitim = dagitim_repo.ekle(Dagitim(depo_ids[depo_sira], nokta_ids[nokta_sira],
                                             _zaman(planlanan), _zaman(teslim) if teslim else None,
                                             durum, plaka))
+        kalem_idleri = []
         for malzeme_adi, miktar in kalemler:
             # Hafta 7: kalem, karşıladığı talebe bağlanır
-            dk_repo.ekle(DagitimKalemi(dagitim.id, malzeme_id[malzeme_adi], miktar,
-                                       talep_id.get((nokta_sira, malzeme_adi))))
+            dk = dk_repo.ekle(DagitimKalemi(dagitim.id, malzeme_id[malzeme_adi], miktar,
+                                            talep_id.get((nokta_sira, malzeme_adi))))
+            kalem_idleri.append((dk.id, miktar))
             if durum in STOKTAN_DUSEN:
                 stok[(depo_ids[depo_sira], malzeme_adi)] -= miktar
+                hareketler.append((_zaman(planlanan), depo_ids[depo_sira], malzeme_adi, -miktar,
+                                   f"Dağıtım #{dagitim.id} -> {IHTIYAC_NOKTALARI[nokta_sira].ad}", None, dagitim.id))
+        if durum is DagitimDurumu.TESLIM_EDILDI:
+            teslimler.append((dagitim.id, teslim, kalem_idleri))
 
     stok_repo, hareket_repo = StokRepository(baglanti), StokHareketiRepository(baglanti)
     for (depo_id, malzeme_adi), miktar in stok.items():
         # Kritik seviye ana depoda tam, ara depolarda yarı değer
         seviye = kritik[malzeme_adi] if depo_id == depo_ids[0] else kritik[malzeme_adi] / 2
         stok_repo.kaydet(Stok(depo_id, malzeme_id[malzeme_adi], miktar, seviye))
-        # Hafta 6: stok = hareketlerin toplamı kuralı için açılış (devir) hareketi
-        if miktar > 0:
-            hareket_repo.ekle(StokHareketi(depo_id, malzeme_id[malzeme_adi], HareketTuru.ACILIS,
-                                           miktar, 0, miktar, "Örnek veri açılış devri",
-                                           None, ACILIS_TARIHI))
+    # Hafta 6 kuralı (stok = hareketlerin toplamı) gerçek hareket zinciriyle sağlanır
+    anlik = defaultdict(float)
+    for tarih, depo_id, malzeme_adi, degisim, aciklama, bagis_id, dagitim_id in sorted(hareketler, key=lambda h: h[0]):
+        onceki = anlik[(depo_id, malzeme_adi)]
+        anlik[(depo_id, malzeme_adi)] = onceki + degisim
+        hareket_repo.ekle(StokHareketi(depo_id, malzeme_id[malzeme_adi],
+                                       HareketTuru.GIRIS if degisim > 0 else HareketTuru.CIKIS,
+                                       degisim, onceki, onceki + degisim, aciklama, None, tarih,
+                                       bagis_id=bagis_id, dagitim_id=dagitim_id))
+    for dagitim_id, teslim, kalem_idleri in teslimler:
+        onay = baglanti.execute(
+            "INSERT INTO teslim_onayi (dagitim_id, teslim_alan, teslim_tarihi, sonuc, aciklama, onaylayan_id,"
+            " kayit_tarihi) VALUES (?, ?, ?, 'Tam', '', NULL, ?)", (dagitim_id, TESLIM_ALAN, teslim, teslim)).lastrowid
+        for dk_id, miktar in kalem_idleri:
+            baglanti.execute("INSERT INTO teslim_kalemi (teslim_onayi_id, dagitim_kalemi_id, gonderilen,"
+                             " teslim_edilen, hasarli) VALUES (?, ?, ?, ?, 0)", (onay, dk_id, miktar, miktar))
 
     return True
 

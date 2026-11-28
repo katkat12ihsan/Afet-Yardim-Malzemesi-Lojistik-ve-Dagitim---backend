@@ -309,6 +309,7 @@ class OncelikServisi:
             config.LLM_API_ANAHTARI, config.LLM_MODEL, config.LLM_EFOR, config.LLM_ZAMAN_ASIMI_SN)
         self._saat = saat
         self._kayitlar = YapayZekaKaydiRepository(baglanti)
+        self._son: dict[int, OncelikOnerisi] = {}        # kullanıcı -> oturumdaki son öneri (Hafta 11)
 
     def _yetki(self, token: str) -> Kullanici:
         return self._kimlik.modul_erisimi(token, MODUL_ONERI)
@@ -357,13 +358,12 @@ class OncelikServisi:
         return self._istemci.yapilandirilmis_yanit(SISTEM_ISTEMI, girdi.istem_metni(), CIKTI_SEMASI)
 
     # ------------------------------------------------ 3-5) doğrula, birleştir, kaydet
-    def sonuclandir(self, token: str, girdi: OncelikGirdisi, yanit: Optional[LlmYaniti] = None,
+    def _sonuclandir(self, token: str, girdi: OncelikGirdisi, yanit: Optional[LlmYaniti] = None,
                     hata: Optional[YapayZekaHatasi] = None) -> OncelikOnerisi:
         kullanici = self._yetki(token)
         kural = kural_sirasi(girdi.talepler)
         kural_no = {t.talep_id: i for i, t in enumerate(kural, 1)}
-        kural_satirlari = tuple(OncelikSatiri(i, t, t.kural_puani, kural_gerekcesi(t), i)
-                                for i, t in enumerate(kural, 1))
+        kural_satirlari = self._kural_satirlari(girdi)
         girdi_json = json.dumps([t.model_icin() for t in girdi.talepler], ensure_ascii=False)
         model = yanit.model if yanit else self._istemci.model
 
@@ -396,6 +396,28 @@ class OncelikServisi:
         kayit = self._kaydet(kullanici, girdi, model, girdi_json, None, durum,
                              neden + (f" ({hata.ayrinti})" if hata is not None and hata.ayrinti else ""), 0)
         return OncelikOnerisi(KAYNAK_KURAL, kural_satirlari, neden=neden, model=model, kayit_id=kayit)
+
+    def sonuclandir(self, token: str, girdi: OncelikGirdisi, yanit: Optional[LlmYaniti] = None,
+                    hata: Optional[YapayZekaHatasi] = None) -> OncelikOnerisi:
+        """Doğrulama, kural tabanlı yedek, kayıt; sonucu oturumun "son önerisi" olarak saklar."""
+        oneri = self._sonuclandir(token, girdi, yanit, hata)
+        self._son[girdi.kullanici_id] = oneri
+        return oneri
+
+    def onizleme(self, token: str) -> OncelikOnerisi:
+        """Sayfa açılışı için kural tabanlı sıra: yapay zekâya SORULMAZ, kayıt YAZILMAZ (ücretsiz, anında)."""
+        girdi = self.girdi_hazirla(token)
+        return OncelikOnerisi(KAYNAK_KURAL, self._kural_satirlari(girdi),
+                              neden="ön izleme; yapay zekâ önerisi için \"Öneri Üret\"" if girdi.talepler else "açık talep yok")
+
+    def son_oneri(self, token: str) -> Optional[OncelikOnerisi]:
+        """Bu oturumda üretilen son öneri (sayfadan çıkıp dönünce kaybolmasın)."""
+        return self._son.get(self._yetki(token).id)
+
+    @staticmethod
+    def _kural_satirlari(girdi: OncelikGirdisi) -> tuple[OncelikSatiri, ...]:
+        return tuple(OncelikSatiri(i, t, t.kural_puani, kural_gerekcesi(t), i)
+                     for i, t in enumerate(kural_sirasi(girdi.talepler), 1))
 
     def oneri_uret(self, token: str) -> OncelikOnerisi:
         """Üç adımı tek çağrıda yapar (testler ve basit kullanım için)."""

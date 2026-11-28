@@ -8,12 +8,13 @@ Hafta 8: her modülün durumu (Hazır / Kısmen / Planlandı) eklendi; ana panel
 vize ara sürümünde hangi modülün kullanılabilir olduğunu gösterir.
 Hafta 9: Rota / Dağıtım Planı "Hazır" (harita/rota API entegrasyonu).
 Hafta 10: Yapay Zekâ Önerisi "Hazır" (Claude ile dağıtım önceliği; kural tabanlı yedek).
+Hafta 11: Takip "Hazır" (takip kaydı, teslim onayı, bağış izi, şeffaflık özeti).
 """
 
 from dataclasses import dataclass
 
 HAZIR, KISMEN, PLANLANDI = "Hazır", "Kısmen", "Planlandı"
-GUNCEL_HAFTA = 10                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
+GUNCEL_HAFTA = 11                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
 
 
 @dataclass(frozen=True)
@@ -39,7 +40,7 @@ _MODULLER = (
                  "Claude ile gerekçeli dağıtım önceliği ve rota; çıktı doğrulanır, "
                  "yoksa kural tabanlı öncelik.", HAZIR),
     ModulBilgisi("takip", "Takip", 11,
-                 "Dağıtım kayıtlarının durum takibi (Planlandı/Yolda/Teslim)."),
+                 "Teslim onayı (sağlam/hasarlı/eksik), bağış izi (takip kodu), şeffaflık özeti.", HAZIR),
     ModulBilgisi("rapor", "Şeffaflık Raporu", 12,
                  "Bağıştan teslime izlenebilir dağıtım raporu ve bildirimler."),
     ModulBilgisi("kullanicilar", "Kullanıcılar", 5,

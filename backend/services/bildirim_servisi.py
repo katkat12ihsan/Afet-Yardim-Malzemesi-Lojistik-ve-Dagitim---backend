@@ -85,7 +85,7 @@ class BildirimServisi:
             yield Bildirim(f"skt:{k['bagis_id']}:{k['malzeme_id']}:{seviye}", seviye,
                            f"Son kullanma: {k['malzeme']} ({takip_kodu(k['bagis_id'])})",
                            f"{k['depo']}: {k['depoda']:g} {k['birim']} depoda, {ne}. "
-                           + ("Kullanılmamalı; kayıt düşülmeli." if gun < 0 else "Önce bu parti gönderilmeli."), "rapor")
+                           + ("Kullanılmamalı; kayıt düşülmeli." if gun < 0 else "Önce bu parti gönderilmeli."), "envanter")
 
     def _bekleyen_talep(self) -> Iterable[Bildirim]:
         sinir = (self._saat() - timedelta(days=BEKLEME_GUN)).isoformat()

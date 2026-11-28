@@ -108,8 +108,9 @@ class BildirimServisi:
                                 WHERE g.durum = 'Yolda' AND (? IS NULL OR g.depo_id = ?)
                                 GROUP BY g.id HAVING MIN(h.tarih) <= ?""", (depo, depo, sinir)):
             saat = int((self._saat() - datetime.fromisoformat(r["cikis"])).total_seconds() // 3600)
+            sure = f"{saat // 24} gündür" if saat >= 48 else f"{saat} saattir"
             yield Bildirim(f"yolda:{r['id']}", UYARI, f"Teslim onayı bekleniyor: Dağıtım #{r['id']}",
-                           f"{r['depo']} → {r['nokta']}: {saat} saattir yolda, teslim onayı yok.", "takip")
+                           f"{r['depo']} → {r['nokta']}: {sure} yolda, teslim onayı yok.", "takip")
 
     def _sorunlu_teslim(self) -> Iterable[Bildirim]:
         sinir = (self._saat() - timedelta(days=SORUNLU_TESLIM_GUN)).isoformat()

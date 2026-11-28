@@ -181,5 +181,5 @@ class BagisServisi:
                 self._kalemler.ekle(BagisKalemi(bagis.id, malzeme.id, miktar, skt))
                 self._envanter.stok_hareketi_uygula(
                     kullanici, depo.id, malzeme, HareketTuru.GIRIS, miktar,
-                    f"Bağış #{bagis.id} - {bagisci.ad}")
+                    f"Bağış #{bagis.id} - {bagisci.ad}", bagis_id=bagis.id)
         return bagis

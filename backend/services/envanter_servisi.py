@@ -291,7 +291,8 @@ class EnvanterServisi:
             return self.stok_hareketi_uygula(kullanici, depo_id, malzeme, tur, degisim, aciklama)
 
     def stok_hareketi_uygula(self, kullanici: Kullanici, depo_id: int, malzeme: Malzeme,
-                             tur: HareketTuru, degisim: float, aciklama: str) -> StokHareketi:
+                             tur: HareketTuru, degisim: float, aciklama: str,
+                             bagis_id: Optional[int] = None, dagitim_id: Optional[int] = None) -> StokHareketi:
         """Stok satırını günceller ve hareket kaydını yazar - transaction AÇMADAN.
 
         Hafta 7 entegrasyonu: Bağış ve Dağıtım modülleri stoğu kendi SQL'leriyle
@@ -299,6 +300,7 @@ class EnvanterServisi:
         stok her kaynaktan aynı kurallarla (K1: eksiye düşmez) ve aynı hareket
         kaydıyla değişir; bağışın tamamı ya da hiçbiri yazılır.
         Yetki ve miktar doğrulaması çağıran servisin sorumluluğundadır.
+        Hafta 11: bagis_id / dagitim_id hareketin kaynağını kolon olarak saklar (takip kaydı).
         """
         stok = self._stoklar.getir(depo_id, malzeme.id) or Stok(depo_id, malzeme.id, 0, 0)
         onceki = stok.miktar
@@ -310,7 +312,8 @@ class EnvanterServisi:
         stok.miktar = sonraki
         self._stoklar.kaydet(stok)
         return self._hareketler.ekle(StokHareketi(
-            depo_id, malzeme.id, tur, degisim, onceki, sonraki, aciklama.strip(), kullanici.id))
+            depo_id, malzeme.id, tur, degisim, onceki, sonraki, aciklama.strip(), kullanici.id,
+            bagis_id=bagis_id, dagitim_id=dagitim_id))
 
     def stok_girisi(self, token: str, depo_id: int, malzeme_id: int, miktar: Sayi,
                     aciklama: str = "") -> StokHareketi:

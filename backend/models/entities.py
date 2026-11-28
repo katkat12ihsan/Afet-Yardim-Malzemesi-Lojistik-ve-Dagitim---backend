@@ -221,6 +221,8 @@ class StokHareketi:
     aciklama: str = ""
     kullanici_id: Optional[int] = None       # FK -> Kullanici (None = sistem)
     tarih: datetime = field(default_factory=lambda: datetime.now().replace(microsecond=0))
+    bagis_id: Optional[int] = None           # Hafta 11 takip: bu hareketi doğuran bağış
+    dagitim_id: Optional[int] = None         # Hafta 11 takip: bu hareketi doğuran dağıtım
     id: Optional[int] = None
 
 

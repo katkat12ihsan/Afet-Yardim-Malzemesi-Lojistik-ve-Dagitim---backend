@@ -231,6 +231,17 @@ class EslestirmeServisi:
         self._yetki(token, MODUL_DAGITIM)
         return self._dagitimlar.liste()
 
+    def teslimi_isle(self, dagitim: Dagitim, teslim_tarihi: datetime) -> None:
+        """Hafta 11: teslim onayı kaydedilirken çağrılır (TakipServisi, onun transaction'ı içinde).
+        Dağıtım "Teslim edildi" olur; bağlı taleplerin durumu teslim edilen miktara göre yeniden
+        hesaplanır (E8): eksik teslim talebi yeniden "Kısmen karşılandı" yapabilir."""
+        dagitim.durum = DagitimDurumu.TESLIM_EDILDI
+        dagitim.teslim_tarihi = teslim_tarihi
+        self._dagitimlar.guncelle(dagitim)
+        for talep_id in {k.ihtiyac_talebi_id for k in self._dkalemler.dagitimin_kalemleri(dagitim.id)
+                         if k.ihtiyac_talebi_id}:
+            self._talep_durumunu_guncelle(talep_id)
+
     # ========================================================= yardımcı
     def _talep_durumunu_guncelle(self, talep_id: int) -> None:     # E8 (transaction içinde)
         talep = self._talepler.getir(talep_id)
@@ -325,6 +336,9 @@ class EslestirmeServisi:
         if yeni not in GECISLER[dagitim.durum]:                                       # E7
             raise DogrulamaHatasi(f"'{dagitim.durum.value}' durumundaki dağıtım "
                                   f"'{yeni.value}' yapılamaz.")
+        if yeni is DagitimDurumu.TESLIM_EDILDI:                                       # Hafta 11, T1
+            raise DogrulamaHatasi("Teslim, teslim onayıyla kaydedilir: kim teslim aldı, kalem kalem ne "
+                                  "kadar sağlam/hasarlı teslim edildi (Takip > Teslim Onayı).")
         nokta = self._noktalar.getir(dagitim.ihtiyac_noktasi_id)
         kalemler = self._dkalemler.dagitimin_kalemleri(dagitim_id)
         eski = dagitim.durum
@@ -333,13 +347,13 @@ class EslestirmeServisi:
                 malzeme = self._envanter.malzeme_getir(k.malzeme_id)
                 if yeni is DagitimDurumu.YOLDA:            # stok depodan şimdi düşer (K1 ile)
                     self._envanter.stok_hareketi_uygula(kullanici, dagitim.depo_id, malzeme, HareketTuru.CIKIS,
-                                                        -k.miktar, f"Dağıtım #{dagitim.id} -> {nokta.ad}")
+                                                        -k.miktar, f"Dağıtım #{dagitim.id} -> {nokta.ad}",
+                                                        dagitim_id=dagitim.id)
                 elif yeni is DagitimDurumu.IPTAL and eski is DagitimDurumu.YOLDA:   # yoldan dönen iade
                     self._envanter.stok_hareketi_uygula(kullanici, dagitim.depo_id, malzeme, HareketTuru.GIRIS,
-                                                        k.miktar, f"Dağıtım #{dagitim.id} iptal - depoya iade")
+                                                        k.miktar, f"Dağıtım #{dagitim.id} iptal - depoya iade",
+                                                        dagitim_id=dagitim.id)
             dagitim.durum = yeni
-            if yeni is DagitimDurumu.TESLIM_EDILDI:
-                dagitim.teslim_tarihi = datetime.now().replace(microsecond=0)
             self._dagitimlar.guncelle(dagitim)
             for talep_id in {k.ihtiyac_talebi_id for k in kalemler if k.ihtiyac_talebi_id}:
                 self._talep_durumunu_guncelle(talep_id)                                # E8

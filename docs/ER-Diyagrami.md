@@ -34,6 +34,7 @@ erDiagram
     DAGITIM |o--o{ STOK_HAREKETI : "çıkış/iade kaynağı"
     DAGITIM ||--o| TESLIM_ONAYI : "teslim onayı (Hafta 11)"
     TESLIM_ONAYI ||--|{ TESLIM_KALEMI : "kalem kalem"
+    KULLANICI ||--o{ BILDIRIM_OKUNDU : "okudu (Hafta 12)"
     DAGITIM_KALEMI ||--o| TESLIM_KALEMI : "teslim edilen"
 
     KATEGORI {
@@ -129,6 +130,11 @@ erDiagram
         int id PK
         int kullanici_id FK
         int sifirlayan_id FK
+        datetime tarih
+    }
+    BILDIRIM_OKUNDU {
+        int kullanici_id PK, FK
+        string anahtar PK
         datetime tarih
     }
     TESLIM_ONAYI {
@@ -259,6 +265,7 @@ erDiagram
 - **Kullanıcı ve Oturum tabloları** Hafta 5'te `002_kullanici.sql` migration'ı ile eklendi (görsel SVG ilk 11 tabloyu gösterir). Depo rolündeki kullanıcı `depo_id` ile bir depoya bağlıdır; bir kullanıcının birden çok oturumu olabilir (1-N). Ayrıntı: [Guvenlik-Notu.md](Guvenlik-Notu.md).
 - **Stok Hareketi tablosu** Hafta 6'da `003_stok_hareketi.sql` ile eklendi: stoğu değiştiren her işlemin silinmeyen kaydı (denetim izi). Depo, malzeme ve kullanıcıya 1-N bağlıdır. Ayrıntı: [Envanter.md](Envanter.md).
 - **Rol Değişikliği tablosu** `004_rol_degisikligi.sql` ile eklendi: Yönetici'nin yaptığı her rol/depo değişikliğinin silinmeyen kaydı. Kullanıcıya iki ayrı ilişkiyle bağlıdır: rolü değişen (`kullanici_id`) ve değiştiren (`degistiren_id`). Ayrıntı: [Guvenlik-Notu.md](Guvenlik-Notu.md).
+- **Bildirim okundu** Hafta 12'de `010_bildirim.sql` ile eklendi: bildirimler saklanmaz, güncel veriden hesaplanır; yalnızca kullanıcının okuduğu bildirim anahtarları tutulur (bileşik birincil anahtar). Ayrıntı: [Rapor-ve-Bildirim.md](Rapor-ve-Bildirim.md).
 - **Takip ve teslim onayı** Hafta 11'de `009_takip.sql` ile eklendi: `stok_hareketi`'ne `bagis_id` ve `dagitim_id` (hareketin kaynağı; eski kayıtlar açıklamadan dolduruldu), dağıtım başına tek `teslim_onayi` ve kalem başına `teslim_kalemi` (gönderilen, sağlam, hasarlı; kayıp türetilir). Ayrıntı: [Takip-ve-Seffaflik.md](Takip-ve-Seffaflik.md).
 - **Yapay zekâ kaydı** Hafta 10'da `008_yapay_zeka_kaydi.sql` ile eklendi: her öneri isteği için modele giden veri (JSON), ham yanıt, durum (`gecerli` / `gecersiz` / `hata` / `kural`, CHECK), neden ve token sayıları. Yalnızca eklenir (şeffaflık). Ayrıntı: [Yapay-Zeka-Bileseni.md](Yapay-Zeka-Bileseni.md).
 - **Rota önbelleği** Hafta 9'da `007_rota_onbellek.sql` ile eklendi: depo → ihtiyaç noktası karayolu rotası (mesafe, süre, rota çizgisi JSON). Birincil anahtar iki kolonlu `(depo_id, ihtiyac_noktasi_id)`: her çift için tek kayıt, yeniden sorulunca güncellenir (UPSERT). Koordinatlar da saklanır; depo ya da nokta taşınırsa kayıt geçersiz sayılır. Ayrıntı: [Rota-API.md](Rota-API.md).

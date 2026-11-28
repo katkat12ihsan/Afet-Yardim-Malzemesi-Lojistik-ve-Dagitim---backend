@@ -9,6 +9,19 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [0.10.0] — 28.11.2026 · Hafta 12 · Dağıtım Raporu ve Bildirimler (etiket: `v0.10.0`)
+
+Ayrıntı: [docs/Rapor-ve-Bildirim.md](docs/Rapor-ve-Bildirim.md).
+
+### Eklenenler
+- `backend/services/rapor_servisi.py`: `ozet` (talep bazında ortalama karşılanma, tam/kısmen/ulaşmadı, teslim süresi ortalama/medyan, tam teslim oranı, SKT riski), `malzeme_bazinda`, `nokta_bazinda`, `skt_riski`, `atil_stok`, `kayip_hasar`, `csv_disari_aktar` (UTF-8 BOM, `;`).
+- `backend/services/bildirim_servisi.py` ve `010_bildirim.sql`: kritik stok, son kullanma, bekleyen öncelikli talep, uzun yolda, sorunlu teslim; rol/depo filtresi; kullanıcıya özel okundu bilgisi. Bildirimler saklanmaz, hesaplanır.
+- `takip_servisi.depoda_kalan_bagis_kalemleri`: FIFO ile partinin depoda kalan kısmı.
+- `tests/test_rapor.py`: 13 test (elle hesaplanmış değerler). Toplam 194.
+
+### Değişenler
+- Şeffaflık Raporu modülü **Hazır** (`GUNCEL_HAFTA = 12`).
+
 ## [0.9.0] — 28.11.2026 · Hafta 11 · Takip ve Şeffaflık (etiket: `v0.9.0`)
 
 "Bağışım nereye ulaştı?": takip kaydı, teslim onayı ve şeffaf görünüm. Ayrıntı: [docs/Takip-ve-Seffaflik.md](docs/Takip-ve-Seffaflik.md).

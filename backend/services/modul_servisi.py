@@ -9,12 +9,13 @@ vize ara sürümünde hangi modülün kullanılabilir olduğunu gösterir.
 Hafta 9: Rota / Dağıtım Planı "Hazır" (harita/rota API entegrasyonu).
 Hafta 10: Yapay Zekâ Önerisi "Hazır" (Claude ile dağıtım önceliği; kural tabanlı yedek).
 Hafta 11: Takip "Hazır" (takip kaydı, teslim onayı, bağış izi, şeffaflık özeti).
+Hafta 12: Şeffaflık Raporu "Hazır" (dağıtım istatistikleri, grafikler, israf, CSV; bildirimler).
 """
 
 from dataclasses import dataclass
 
 HAZIR, KISMEN, PLANLANDI = "Hazır", "Kısmen", "Planlandı"
-GUNCEL_HAFTA = 11                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
+GUNCEL_HAFTA = 12                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ _MODULLER = (
     ModulBilgisi("takip", "Takip", 11,
                  "Teslim onayı (sağlam/hasarlı/eksik), bağış izi (takip kodu), şeffaflık özeti.", HAZIR),
     ModulBilgisi("rapor", "Şeffaflık Raporu", 12,
-                 "Bağıştan teslime izlenebilir dağıtım raporu ve bildirimler."),
+                 "Karşılanan ihtiyaç oranı, teslim süresi, grafikler, israf (SKT, atıl stok), CSV; bildirimler.", HAZIR),
     ModulBilgisi("kullanicilar", "Kullanıcılar", 5,
                  "Kullanıcı listesi, rol düzenleme ve rol geçmişi (yalnızca Yönetici).", HAZIR),
 )

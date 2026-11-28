@@ -89,9 +89,13 @@ class UctanUcaSenaryo(Sistem):
         self.assertEqual(next(x for x in self.esl.talepler(kurum, False) if x.id == t.id).durum, "Karşılandı")
 
         # 3) Dağıtımlar yola çıkar (stok o anda düşer) ve teslim edilir
+        from backend.services.takip_servisi import TakipServisi         # Hafta 11: teslim onayı
+        takip = TakipServisi(self.db, self.kimlik, self.esl)
         for d in dagitimlar:
             self.esl.dagitim_durumu_degistir(kurum, d.id, DagitimDurumu.YOLDA)
-            self.esl.dagitim_durumu_degistir(kurum, d.id, DagitimDurumu.TESLIM_EDILDI)
+            form = takip.teslim_formu(kurum, d.id)
+            takip.teslim_onayla(kurum, d.id, "Okul müdürlüğü", {k.dagitim_kalemi_id: (k.gonderilen, 0)
+                                                               for k in form.kalemler})
         for s in o.satirlar:
             self.assertEqual(StokRepository(self.db).getir(s.depo_id, self.m["Hijyen kiti"]).miktar,
                              once[s.depo_id] - s.miktar)

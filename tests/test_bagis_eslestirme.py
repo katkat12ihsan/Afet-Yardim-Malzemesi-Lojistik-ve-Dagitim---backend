@@ -7,6 +7,7 @@ from backend import config
 from backend.data.database import baglanti_ac, islem, migrasyonlari_uygula
 from backend.data.ornek_veri import ornek_veri_yukle
 from backend.data.repositories import (
+    DagitimRepository,
     BagisRepository, DepoRepository, IhtiyacNoktasiRepository, MalzemeRepository,
     StokHareketiRepository, StokRepository,
 )
@@ -210,8 +211,16 @@ class EslestirmeTestleri(Hafta7Testi):
         self.assertTrue(self.tutarli())
 
     def test_teslim_edildi_tarih_yazar_ve_son_durumdur(self):
+        from backend.services.takip_servisi import TakipServisi       # Hafta 11: teslim onayla
         d = next(r for r in self.esl.dagitim_listesi(self.kurum) if r["durum"] == "Yolda")
-        sonuc = self.esl.dagitim_durumu_degistir(self.kurum, d["id"], DagitimDurumu.TESLIM_EDILDI)
+        with self.assertRaises(DogrulamaHatasi):                         # T1: onaysız teslim yok
+            self.esl.dagitim_durumu_degistir(self.kurum, d["id"], DagitimDurumu.TESLIM_EDILDI)
+        takip = TakipServisi(self.db, self.kimlik, self.esl)
+        form = takip.teslim_formu(self.kurum, d["id"])
+        takip.teslim_onayla(self.kurum, d["id"], "Kriz masası", {k.dagitim_kalemi_id: (k.gonderilen, 0)
+                                                                 for k in form.kalemler})
+        sonuc = DagitimRepository(self.db).getir(d["id"])
+        self.assertEqual(sonuc.durum, DagitimDurumu.TESLIM_EDILDI)
         self.assertIsNotNone(sonuc.teslim_tarihi)
         with self.assertRaises(DogrulamaHatasi):
             self.esl.dagitim_durumu_degistir(self.kurum, d["id"], DagitimDurumu.IPTAL)

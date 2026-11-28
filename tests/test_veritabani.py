@@ -11,7 +11,7 @@ from backend.data.repositories import (
     IhtiyacTalebiRepository, KategoriRepository, MalzemeRepository, StokRepository,
 )
 from backend.models import (
-    BagisKalemi, Dagitim, DagitimDurumu, IhtiyacTalebi, Kategori, Malzeme, OncelikSeviyesi,
+    Bagis, BagisKalemi, Dagitim, DagitimDurumu, IhtiyacTalebi, Kategori, Malzeme, OncelikSeviyesi,
     Rol, Stok,
 )
 from backend import config
@@ -111,9 +111,17 @@ class KisitTestleri(VeritabaniTesti):
                 Dagitim(1, 1, datetime.now(), None, DagitimDurumu.TESLIM_EDILDI))
 
     def test_bagis_silinince_kalemleri_silinir(self):
-        bagis = BagisRepository(self.db).listele()[0]
+        # Henüz stoğa işlenmemiş (hareketi olmayan) bir bağış: kalemleriyle birlikte silinir
+        eski = BagisRepository(self.db).listele()[0]
+        bagis = BagisRepository(self.db).ekle(Bagis(eski.bagisci_id, eski.depo_id, datetime.now()))
+        BagisKalemiRepository(self.db).ekle(BagisKalemi(bagis.id, 1, 5))
         BagisRepository(self.db).sil(bagis.id)
         self.assertEqual(BagisKalemiRepository(self.db).bagisin_kalemleri(bagis.id), [])
+
+    def test_stok_hareketi_olan_bagis_silinemez(self):
+        # Hafta 11 takip kaydı: stoğa girmiş bağışın izi silinemez (ON DELETE RESTRICT)
+        with self.assertRaises(sqlite3.IntegrityError):
+            BagisRepository(self.db).sil(BagisRepository(self.db).listele()[0].id)
 
     def test_hata_olursa_transaction_geri_alinir(self):
         repo = KategoriRepository(self.db)

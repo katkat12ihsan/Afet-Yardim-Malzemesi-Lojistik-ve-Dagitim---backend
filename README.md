@@ -10,7 +10,7 @@ Bağış malzemelerinin envanterini yönetip ihtiyaç noktalarına dağıtımı 
 Proje dokümantasyonu (haftalık raporlar, formlar, AI günlüğü) bu depodadır.
 
 > Bilgisayar Uygulamaları I — Proje Tabanlı Öğrenme dersi projesi
-> Durum: **Hafta 10 — Yapay Zekâ: dağıtım önceliği [`v0.8.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.8.0)** · Claude gerekçeli öncelik sırası önerir, çıktı doğrulanır, yoksa kural tabanlı · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/Demo-Senaryosu.md)
+> Durum: **Hafta 11 — Takip ve Şeffaflık [`v0.9.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.9.0)** · teslim onayı, bağış izi (takip kodu), şeffaflık özeti · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/Demo-Senaryosu.md)
 
 ## Problem ve amaç
 
@@ -28,7 +28,7 @@ Bağış malzemeleri envanteri ve dağıtımı düzensiz olduğunda israf ve eks
 | **Vize: ara sürüm `v0.6.0`, uçtan uca entegrasyon** | 8 ✅ |
 | Harita / rota API entegrasyonu | 9 ✅ |
 | Yapay zekâ: dağıtım önceliği ve rota önerisi | 10 ✅ |
-| Takip ve şeffaflık modülü | 11 |
+| Takip ve şeffaflık modülü | 11 ✅ |
 | Dağıtım raporu ve bildirimler | 12 |
 | Test, dokümantasyon, dağıtım hazırlığı | 13–15 |
 
@@ -70,7 +70,7 @@ Veritabanı demosu (sorgular + kısıt denemeleri, kalıcı değişiklik yapmaz)
 python -m backend.data.sorgu_ornekleri
 ```
 
-Testler (161 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
+Testler (181 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
 
 ```bash
 python -m unittest
@@ -96,6 +96,7 @@ Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak g�
 - [Bağış Girişi ve İhtiyaç Eşleştirme: B1–B8, E1–E9, fazla/eksik, dağıtım durumu](docs/Bagis-ve-Eslestirme.md)
 - [Rota / Dağıtım Planı: harita/rota API, hata yönetimi, hız sınırı, önbellek, anahtar saklama](docs/Rota-API.md)
 - [Yapay Zekâ Bileşeni: öncelik verisi, istem (v1), çıktı doğrulama D1–D6, kural tabanlı yedek, şeffaflık](docs/Yapay-Zeka-Bileseni.md)
+- [Takip ve Şeffaflık: takip kaydı, teslim onayı T1–T6, bağış izi (FIFO), şeffaflık özeti](docs/Takip-ve-Seffaflik.md)
 - [Vize demo senaryosu (7 dakika)](docs/Demo-Senaryosu.md) · [Değişiklik günlüğü](CHANGELOG.md)
 - [Sözlü sınav hazırlıkları](docs/sozlu-hazirlik/)
 - [Haftalık raporlar](docs/haftalik-raporlar/): her hafta için ilerleme raporu ve AI kullanım günlüğü, [Word](docs/haftalik-raporlar/word/) ve [PDF](docs/haftalik-raporlar/pdf/) olarak
@@ -105,18 +106,18 @@ Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak g�
 ## Klasör yapısı
 
 ```
-pyproject.toml           paket tanımı (pip install), sürüm 0.8.0; bağımlılık: anthropic
+pyproject.toml           paket tanımı (pip install), sürüm 0.9.0; bağımlılık: anthropic
 CHANGELOG.md             sürümler ve değişiklikler
 backend/                 arayüzden bağımsız çekirdek
   config.py              ayarlar (ortam değişkeni > ~/AfetLojistik/.env > varsayılan)
   guvenlik.py            parola hash (PBKDF2), token
   models/                varlık katmanı (ER -> dataclass)
   entegrasyon/           harici servisler (H9: OpenRouteService rota istemcisi, H10: Claude istemcisi)
-  services/              iş katmanı (kimlik, yetki, envanter, bağış, eşleştirme, rota, öncelik/yapay zekâ, özet, modül planı)
+  services/              iş katmanı (kimlik, yetki, envanter, bağış, eşleştirme, rota, öncelik/yapay zekâ, takip, özet, modül planı)
   data/                  veri erişim katmanı (SQLite)
-    migrations/          numaralı şema dosyaları (001 ilk şema, 002 kullanıcı, 003 stok hareketi, 004 rol değişikliği, 005 eşleştirme, 006 parola sıfırlama, 007 rota önbelleği, 008 yapay zekâ kayıtları)
+    migrations/          numaralı şema dosyaları (001 ilk şema, 002 kullanıcı, 003 stok hareketi, 004 rol değişikliği, 005 eşleştirme, 006 parola sıfırlama, 007 rota önbelleği, 008 yapay zekâ kayıtları, 009 takip ve teslim onayı)
     repositories/        CRUD sınıfları
-tests/                   birim + entegrasyon testleri (161 test)
+tests/                   birim + entegrasyon testleri (181 test)
 docs/                    ER, mimari, raporlar, formlar, AI günlüğü, ekran görüntüleri
 ```
 

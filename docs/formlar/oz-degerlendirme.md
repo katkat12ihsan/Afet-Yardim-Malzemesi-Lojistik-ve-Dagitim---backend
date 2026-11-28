@@ -179,3 +179,25 @@ Yapay zekâ yanıtını beklerken pencere donuyordu riski: Claude bir dakikaya k
 
 **Bir sonraki adım için planım:**
 Hafta 11: Takip ve Şeffaflık modülü. Bağışın hangi depoya girip hangi dağıtımla nereye ulaştığını izlemek, teslim onayı ve şeffaf görünüm.
+
+---
+
+## Hafta 11
+
+**Bu hafta tamamladığım işler:**
+Takip ve Şeffaflık modülü: stok hareketleri artık hangi bağıştan ya da dağıtımdan geldiğini kolon olarak tutuyor. Dağıtım ancak teslim onayıyla "Teslim edildi" oluyor: kim teslim aldı, kalem kalem sağlam/hasarlı miktar, eksikse açıklama. Eksik teslim edilen miktar talebe geri dönüyor. Her bağışın bir takip kodu var; kodla bağışın hangi noktaya ulaştığı görülüyor. Malzeme bazında bir şeffaflık özeti hazırladım. Ayrıca öneri sayfasının boş açılması sorununu düzelttim.
+
+**Yeni öğrendiğim kavram/teknoloji:**
+Veri modelinde türetilebilen değeri saklamamak (kayıp = gönderilen − sağlam − hasarlı), migration ile eski veriyi yeni yapıya taşımak ve FIFO (ilk giren ilk çıkar) ile karışan stokta iz sürmek.
+
+**Yapay zekâdan nerede ve nasıl yararlandım:**
+Veri modeli ve doğrulama örnekleri, eski veriyi taşıyan SQL ve FIFO algoritması için Claude kullandım; testlerle doğruladım. Teslimin yalnızca onayla olması, karşılanan miktarın sağlam teslim edilenle hesaplanması ve "tahmini" notu benim kararlarım. Ayrıntılar AI günlüğünde (Kayıt 24–25).
+
+**En çok zorlandığım nokta ve nasıl aştım:**
+Örnek veri stoğu tek bir "açılış devri"yle kuruyordu; bağışın izi sürülemiyordu. Örnek veriyi gerçek hareket zinciriyle (bağış girişi, dağıtım çıkışı, teslim onayı) yeniden kurdum. Bu değişiklik stoğa girmiş bir bağışın silinmesini de engelledi; eski bir test bunu deniyordu, testi yeni kurala göre düzelttim.
+
+**Kendi kodumu açıklama düzeyim (1–5) ve gerekçesi:** 4
+Teslim kurallarını, veri modelini ve FIFO'yu satır satır anlatabiliyorum. Şeffaflık özetindeki uzun SQL'in her alt sorgusunu daha çok çalışmam gerekiyor.
+
+**Bir sonraki adım için planım:**
+Hafta 12: dağıtım istatistikleri, grafikler ve bildirimler (kritik stok, son kullanma tarihi yaklaşan bağış, uzun bekleyen kritik talep).

@@ -217,3 +217,21 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `SISTEM_ISTEMI` ve `CIKTI_SEMASI` (`oncelik_servisi.py`), `ISTEM_SURUMU = "v1"`; kullanıcı mesajı `<talepler>` etiketi içinde id sıralı JSON (`OncelikGirdisi.istem_metni`); belge: `docs/Yapay-Zeka-Bileseni.md` §4.
 - **Benim kararım / doğrulamam:** Ölçütlerin sırasını ve "stok yoksa listede tut ama hayati değilse üste koyma" kuralını ben belirledim. İstemdeki her kuralın kodda da (D1–D6) denetlenmesini istedim: istem söyler, kod kontrol eder. Biçimi istemle değil JSON şemasıyla sabitledim. Aynı verinin her seferinde aynı istemi üretmesi testle doğrulandı; modele giden alanların listesi testle sabitlendi (kişisel veri yok). İstem değişirse sürüm artırılacak.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Hafta 11 — İleri Modül: Takip ve Şeffaflık
+
+### Kayıt 24 — Takip veri modeli, teslim onayı kuralları ve eski verinin taşınması
+- **Tarih:** 28.11.2026
+- **Araç:** Claude
+- **İstem:** "Bağıştan teslime izlenebilirlik için veri modeli öner: stok hareketinin kaynağı, teslim onayı ve kalemleri. Teslim onayı için iş kuralları ve doğrulama yaz; eski kayıtları açıklama metninden dolduran bir migration hazırla. Eksik teslim talebi yeniden açsın."
+- **Çıktı:** `009_takip.sql` (kaynak kolonları + doldurma, `teslim_onayi`, `teslim_kalemi`, eski teslimler için aktarım onayı); `TakipServisi.teslim_onayla` (T1–T6); `EslestirmeServisi.teslimi_isle`; karşılanan miktarın sağlam teslimle hesaplanması; örnek verinin gerçek hareket zinciri; frontend teslim penceresi ve Takip sayfası; `tests/test_takip.py`.
+- **Benim kararım / doğrulamam:** Teslimin yalnızca onayla olmasını (T1), teslim alan olarak kişi adı değil görev/birim istenmesini, kaybın kolon değil türetilmiş olmasını seçtim. Stoğa girmiş bağışın silinemez olması yeni bir kısıt getirdi; eski "bağış silinince kalemleri silinir" testi kırıldı; test hareketi olmayan bir bağışla CASCADE'i, hareketli bağışla RESTRICT'i gösterecek şekilde yeniden yazıldı. Migration'ın olmayan bir bağışa bağlamadığı testle doğrulandı. 181 backend + 9 arayüz testi geçiyor.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E (satır satır: `sozlu-hazirlik/hafta-11.md`)
+
+### Kayıt 25 — Bağış izi (FIFO), şeffaflık özeti ve öneri sayfası düzeltmesi
+- **Tarih:** 28.11.2026
+- **Araç:** Claude
+- **İstem:** "Bir bağışın her kaleminin hangi dağıtımla nereye gittiğini hesapla; stok karıştığı için ilk giren ilk çıkar kabul et. Malzeme bazında bağıştan teslime şeffaflık özeti çıkar. Depo görevlisi yalnızca kendi deposunu görsün. Öneri sayfası açılışta boş görünüyor; yapay zekâya sormadan kural sırasını göster."
+- **Çıktı:** `fifo_dagilimi`, `bagis_izi` (takip kodu), `seffaflik_ozeti`; `OncelikServisi.onizleme` / `son_oneri`; öneri sayfasının açılışta ön izleme göstermesi.
+- **Benim kararım / doğrulamam:** FIFO'nun bir tahmin olduğunu ekrana yazdırmayı istedim (bağışçıyı yanıltmamak için). Ön izlemenin kayıt yazmamasını seçtim (her sayfa açılışı şeffaflık kaydını kirletmesin). FIFO bir birim testiyle (100 + 50 giriş, 120 + 10 çıkış), bağış izinin her kalemi eksiksiz paylaştırdığı ve özetin "giren − çıkan = depoda" eşitliği testlerle doğrulandı.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

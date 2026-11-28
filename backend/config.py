@@ -40,7 +40,7 @@ def env_dosyasi_oku(yol: Path) -> dict[str, str]:
 
 
 UYGULAMA_ADI = "Afet Yardım Malzemesi Lojistik ve Dağıtım"
-SURUM = "0.8.0 (Hafta 10 - yapay zekâ önerisi)"
+SURUM = "0.9.0 (Hafta 11 - takip ve şeffaflık)"
 
 # Backend ayrı bir paket olarak (pip ile) kurulabildiği için veritabanı proje
 # klasöründe değil, kullanıcının ev klasöründe tutulur. Böylece frontend hangi

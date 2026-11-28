@@ -115,14 +115,16 @@ class IhtiyacTalebiRepository(TemelRepository[IhtiyacTalebi]):
         """Talepler + karşılanan miktar (Hafta 7).
 
         karşılanan = iptal edilmemiş dağıtımlarda bu talebe bağlı kalemlerin toplamı.
+        Hafta 11: teslim onayı olan kalemde gönderilen değil SAĞLAM TESLİM EDİLEN miktar sayılır.
         Öncelik sırası: ihtiyaç noktasının önceliği (yüksek önce), sonra talep tarihi (eski önce).
         """
         return self.baglanti.execute(
             """
             SELECT t.id, t.ihtiyac_noktasi_id, n.ad AS nokta, n.oncelik, n.enlem, n.boylam,
                    t.malzeme_id, m.ad AS malzeme, m.birim, t.miktar, t.talep_tarihi, t.durum,
-                   COALESCE((SELECT SUM(dk.miktar)
+                   COALESCE((SELECT SUM(COALESCE(tk.teslim_edilen, dk.miktar))
                              FROM dagitim_kalemi dk JOIN dagitim d ON d.id = dk.dagitim_id
+                             LEFT JOIN teslim_kalemi tk ON tk.dagitim_kalemi_id = dk.id
                              WHERE dk.ihtiyac_talebi_id = t.id AND d.durum <> ?), 0) AS karsilanan
             FROM ihtiyac_talebi t
             JOIN ihtiyac_noktasi n ON n.id = t.ihtiyac_noktasi_id
@@ -136,8 +138,9 @@ class IhtiyacTalebiRepository(TemelRepository[IhtiyacTalebi]):
 
     def karsilanan(self, talep_id: int) -> float:
         return self.baglanti.execute(
-            """SELECT COALESCE(SUM(dk.miktar), 0)
+            """SELECT COALESCE(SUM(COALESCE(tk.teslim_edilen, dk.miktar)), 0)
                FROM dagitim_kalemi dk JOIN dagitim d ON d.id = dk.dagitim_id
+               LEFT JOIN teslim_kalemi tk ON tk.dagitim_kalemi_id = dk.id
                WHERE dk.ihtiyac_talebi_id = ? AND d.durum <> ?""",
             (talep_id, DagitimDurumu.IPTAL.value),
         ).fetchone()[0]

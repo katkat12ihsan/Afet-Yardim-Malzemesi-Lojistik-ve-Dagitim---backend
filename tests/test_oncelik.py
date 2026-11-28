@@ -373,6 +373,20 @@ class OncelikServisiTestleri(OncelikTesti):
         with self.assertRaises(DogrulamaHatasi):
             s.dagitimi_planla(self.token, yeni.id)
 
+    def test_onizleme_yapay_zekaya_sormaz_kayit_yazmaz(self):
+        s = self.servis(sdk_yaniti({"siralama": [], "genel_degerlendirme": ""}))
+        o = s.onizleme(self.token)
+        self.assertFalse(o.yapay_zeka_mi)
+        self.assertIn("ön izleme", o.neden)
+        self.assertEqual(len(o.satirlar), len(s.girdi_hazirla(self.token).talepler))
+        self.assertEqual((self.sdk.cagrilar, self.db.execute("SELECT COUNT(*) FROM yapay_zeka_kaydi").fetchone()[0]), ([], 0))
+
+    def test_son_oneri_oturumda_saklanir(self):
+        s = self.servis(anahtar=False)
+        self.assertIsNone(s.son_oneri(self.token))
+        o = s.oneri_uret(self.token)
+        self.assertIs(s.son_oneri(self.token), o)
+
     def test_kayit_tablosu_kisitlari(self):
         with self.assertRaises(Exception):
             self.db.execute("INSERT INTO yapay_zeka_kaydi (tarih, kullanici_id, istem_surumu, talep_sayisi, girdi,"

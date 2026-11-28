@@ -17,6 +17,7 @@
 | SQL injection | Tüm değerler `?` parametresiyle gönderilir | `repositories/temel.py` |
 | Gizli bilgiler (API anahtarı, Hafta 9) | Anahtar ortam değişkeninden ya da **depo dışındaki** `~/AfetLojistik/.env` dosyasından okunur (hiçbir depo klasöründe değil); `.env` ve veritabanı dosyası ayrıca `.gitignore`'da; depoda yalnızca boş `.env.example`. Anahtar URL'ye değil `Authorization` başlığına konur; `repr`, hata mesajı ve log kayıtlarına girmez (testli) | `config.py`, `entegrasyon/harita_api.py`, `.gitignore` |
 | Yapay zekâ (Hafta 10) | Anthropic anahtarı aynı yoldan (`LLM_API_ANAHTARI` ya da `ANTHROPIC_API_KEY`); `repr`'de gizli. Modele **kişisel veri gönderilmez** (nokta adı, malzeme, sayılar). Yapay zekâ çıktısı doğrulanır (D1–D6), uydurma talep işlenmez; karar ve dağıtım planlama insan onayıyla. Her istek silinmeyen kayıtta (`yapay_zeka_kaydi`) | `entegrasyon/yapay_zeka.py`, `services/oncelik_servisi.py` |
+| Takip ve teslim (Hafta 11) | Teslim onayı yalnızca dağıtım yetkisiyle (Yönetici/Kurum); dağıtım başına tek, değiştirilemez onay (UNIQUE); teslim alan görev/birim adı (kişisel veri istenmez). Depo görevlisi yalnızca kendi deposunun bağış izini ve özetini görür. Stoğa girmiş bağış silinemez (iz korunur) | `services/takip_servisi.py`, `009_takip.sql` |
 
 ## Rol – modül yetki tablosu
 

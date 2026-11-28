@@ -9,6 +9,26 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [0.9.0] — 28.11.2026 · Hafta 11 · Takip ve Şeffaflık (etiket: `v0.9.0`)
+
+"Bağışım nereye ulaştı?": takip kaydı, teslim onayı ve şeffaf görünüm. Ayrıntı: [docs/Takip-ve-Seffaflik.md](docs/Takip-ve-Seffaflik.md).
+
+### Eklenenler
+- `009_takip.sql`: `stok_hareketi.bagis_id` / `dagitim_id` (takip kaydı; eski kayıtlar açıklamadan doldurulur), `teslim_onayi` (dağıtım başına tek, değiştirilemez), `teslim_kalemi` (gönderilen / sağlam / hasarlı; CHECK). Eski teslimlere "Tam" aktarım onayı.
+- `backend/services/takip_servisi.py`: `teslim_onayla` (T1–T6), `teslim_bekleyenler`, `teslim_formu`, `teslim_onayi`, `teslim_edilenler`, `bagislar`, `bagis_izi` (takip kodu `BG-00012`, FIFO tahmini), `seffaflik_ozeti`; depo sahipliği.
+- `EslestirmeServisi.teslimi_isle`; `OncelikServisi.onizleme` ve `son_oneri`.
+- `tests/test_takip.py`: 17 test. Toplam 181.
+
+### Değişenler
+- **Teslim yalnızca onayla (T1):** `dagitim_durumu_degistir(..., TESLIM_EDILDI)` hata verir.
+- Talebin karşılanan miktarı teslim onayı olan kalemde **sağlam teslim edilen** miktardır: eksik teslim talebi yeniden açar.
+- Örnek veri gerçek hareket zinciriyle (bağış girişi, dağıtım çıkışı, teslim onayı) kurulur; açılış devri yok.
+- Stoğa girmiş bağış silinemez (`stok_hareketi.bagis_id` RESTRICT); veritabanı demosu bunu gösterir.
+- Takip modülü **Hazır** (`GUNCEL_HAFTA = 11`).
+
+### Düzeltilenler
+- Yapay Zekâ Önerisi sayfası boş açılıyordu: açılışta oturumdaki son öneri ya da kural tabanlı ön izleme (yapay zekâya sorulmaz, kayıt yazılmaz).
+
 ## [0.8.0] — 27.11.2026 · Hafta 10 · Yapay Zekâ Bileşeni: Dağıtım Önceliği ve Rota Önerisi (etiket: `v0.8.0`)
 
 Açık talepleri dağıtım önceliğine göre sıralayan, her sıraya gerekçe yazan ve öneri deposundan noktaya rotayı gösteren bileşen. Claude çıktısı doğrulanır; doğrulanamazsa ya da alınamazsa kural tabanlı sıra. Ayrıntı: [docs/Yapay-Zeka-Bileseni.md](docs/Yapay-Zeka-Bileseni.md).

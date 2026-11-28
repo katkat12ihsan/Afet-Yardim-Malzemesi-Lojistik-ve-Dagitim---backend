@@ -30,6 +30,11 @@ erDiagram
     DEPO     ||--o{ ROTA_ONBELLEK : "çıkış noktası (Hafta 9)"
     IHTIYAC_NOKTASI ||--o{ ROTA_ONBELLEK : "varış noktası"
     KULLANICI ||--o{ YAPAY_ZEKA_KAYDI : "öneri ister (Hafta 10)"
+    BAGIS |o--o{ STOK_HAREKETI : "giriş kaynağı (Hafta 11)"
+    DAGITIM |o--o{ STOK_HAREKETI : "çıkış/iade kaynağı"
+    DAGITIM ||--o| TESLIM_ONAYI : "teslim onayı (Hafta 11)"
+    TESLIM_ONAYI ||--|{ TESLIM_KALEMI : "kalem kalem"
+    DAGITIM_KALEMI ||--o| TESLIM_KALEMI : "teslim edilen"
 
     KATEGORI {
         int id PK
@@ -126,6 +131,24 @@ erDiagram
         int sifirlayan_id FK
         datetime tarih
     }
+    TESLIM_ONAYI {
+        int id PK
+        int dagitim_id FK, UK
+        string teslim_alan
+        datetime teslim_tarihi
+        string sonuc
+        string aciklama
+        int onaylayan_id FK
+        datetime kayit_tarihi
+    }
+    TESLIM_KALEMI {
+        int id PK
+        int teslim_onayi_id FK
+        int dagitim_kalemi_id FK, UK
+        float gonderilen
+        float teslim_edilen
+        float hasarli
+    }
     YAPAY_ZEKA_KAYDI {
         int id PK
         datetime tarih
@@ -161,6 +184,8 @@ erDiagram
         string aciklama
         int kullanici_id FK
         datetime tarih
+        int bagis_id FK
+        int dagitim_id FK
     }
     ROL_DEGISIKLIGI {
         int id PK
@@ -234,6 +259,7 @@ erDiagram
 - **Kullanıcı ve Oturum tabloları** Hafta 5'te `002_kullanici.sql` migration'ı ile eklendi (görsel SVG ilk 11 tabloyu gösterir). Depo rolündeki kullanıcı `depo_id` ile bir depoya bağlıdır; bir kullanıcının birden çok oturumu olabilir (1-N). Ayrıntı: [Guvenlik-Notu.md](Guvenlik-Notu.md).
 - **Stok Hareketi tablosu** Hafta 6'da `003_stok_hareketi.sql` ile eklendi: stoğu değiştiren her işlemin silinmeyen kaydı (denetim izi). Depo, malzeme ve kullanıcıya 1-N bağlıdır. Ayrıntı: [Envanter.md](Envanter.md).
 - **Rol Değişikliği tablosu** `004_rol_degisikligi.sql` ile eklendi: Yönetici'nin yaptığı her rol/depo değişikliğinin silinmeyen kaydı. Kullanıcıya iki ayrı ilişkiyle bağlıdır: rolü değişen (`kullanici_id`) ve değiştiren (`degistiren_id`). Ayrıntı: [Guvenlik-Notu.md](Guvenlik-Notu.md).
+- **Takip ve teslim onayı** Hafta 11'de `009_takip.sql` ile eklendi: `stok_hareketi`'ne `bagis_id` ve `dagitim_id` (hareketin kaynağı; eski kayıtlar açıklamadan dolduruldu), dağıtım başına tek `teslim_onayi` ve kalem başına `teslim_kalemi` (gönderilen, sağlam, hasarlı; kayıp türetilir). Ayrıntı: [Takip-ve-Seffaflik.md](Takip-ve-Seffaflik.md).
 - **Yapay zekâ kaydı** Hafta 10'da `008_yapay_zeka_kaydi.sql` ile eklendi: her öneri isteği için modele giden veri (JSON), ham yanıt, durum (`gecerli` / `gecersiz` / `hata` / `kural`, CHECK), neden ve token sayıları. Yalnızca eklenir (şeffaflık). Ayrıntı: [Yapay-Zeka-Bileseni.md](Yapay-Zeka-Bileseni.md).
 - **Rota önbelleği** Hafta 9'da `007_rota_onbellek.sql` ile eklendi: depo → ihtiyaç noktası karayolu rotası (mesafe, süre, rota çizgisi JSON). Birincil anahtar iki kolonlu `(depo_id, ihtiyac_noktasi_id)`: her çift için tek kayıt, yeniden sorulunca güncellenir (UPSERT). Koordinatlar da saklanır; depo ya da nokta taşınırsa kayıt geçersiz sayılır. Ayrıntı: [Rota-API.md](Rota-API.md).
 - **Parola sıfırlama** `006_parola_sifirlama.sql` ile eklendi: `kullanici.parola_degistirmeli` (Yönetici sıfırladıysa kullanıcı girişte yeni parola belirler) ve her sıfırlamanın silinmeyen kaydı. Rol değişikliği gibi kullanıcıya iki ilişkiyle bağlı: parolası sıfırlanan (`kullanici_id`) ve sıfırlayan Yönetici (`sifirlayan_id`). Parolanın kendisi bu tabloda da tutulmaz.

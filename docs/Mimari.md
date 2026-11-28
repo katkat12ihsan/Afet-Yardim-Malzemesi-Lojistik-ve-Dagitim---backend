@@ -101,6 +101,7 @@ Vize haftasında modüller uçtan uca birleştirildi. Her modül kendi servis s�
 | Eşleştirme ve dağıtım (7) | `EslestirmeServisi` | ihtiyac_talebi, dagitim, dagitim_kalemi | Envanter (stok, çıkış/iade yolu); depo ve ihtiyaç noktası koordinatları |
 | Rota (9) | `RotaServisi` | rota_onbellek | Dağıtım, depo ve nokta koordinatları; **harita servisi** (`OrsIstemcisi`) |
 | Yapay zekâ önerisi (10) | `OncelikServisi` | yapay_zeka_kaydi | Eşleştirme (talepler, öneri, planlama), Rota (`depo_nokta_rotasi`), **Claude** (`ClaudeIstemcisi`) |
+| Takip (11) | `TakipServisi` | teslim_onayi, teslim_kalemi | Stok hareketlerinin kaynağı (`bagis_id`, `dagitim_id`), dağıtım ve talepler; `EslestirmeServisi.teslimi_isle` |
 | Panel (3–8) | `OzetServisi`, `modul_servisi` | — (yalnızca okur) | talep durumları, kritik stok, modül durumu |
 
 ```mermaid
@@ -156,3 +157,15 @@ flowchart LR
     O -->|ana iş parçacığı| S[sonuclandir: D1-D6] --> K[(yapay_zeka_kaydi)]
     S -. geçersiz / hata .-> KT[kural tabanlı sıra]
 ```
+
+## Takip zinciri (Hafta 11)
+
+```mermaid
+flowchart LR
+    B[Bağış] -- "Giriş · bagis_id" --> H[(stok_hareketi)]
+    D[Dağıtım] -- "Yolda: Çıkış · dagitim_id" --> H
+    D -- "teslim onayı (T1-T6)" --> T[teslim_onayi + teslim_kalemi]
+    T -- "sağlam teslim" --> TL[Talep durumu]
+    H -- "FIFO" --> I[Bağış izi]
+```
+Ayrıntı: [Takip-ve-Seffaflik.md](Takip-ve-Seffaflik.md).

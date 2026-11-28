@@ -16,4 +16,4 @@
 | Rota / dağıtım planı (harita API) | 9 | Tamamlandı | 100 | OpenRouteService; 9 hata türü, önbellek, hız sınırı; servis yoksa kuş uçuşu tahmin; Rota sayfası ve çizim; 22 + 1 test. Geçerli anahtarla canlı deneme öğrenci anahtarı tanımlayınca yapılacak |
 | Yapay zekâ önerisi | 10 | Tamamlandı | 100 | Claude (JSON şeması), istem v1, doğrulama D1–D6 + uyarılar, kural tabanlı yedek, şeffaflık kaydı, öneri sayfası; 27 + 1 test. Geçerli anahtarla canlı deneme öğrenci anahtarı tanımlayınca yapılacak |
 | Takip ve şeffaflık | 11 | Tamamlandı | 100 | Takip kaydı (hareket kaynağı), teslim onayı T1–T6, eksik teslim talebi yeniden açar, bağış izi (FIFO), şeffaflık özeti; 17 + 2 test |
-| Şeffaflık raporu ve bildirimler | 12 | Planlandı | 0 | |
+| Şeffaflık raporu ve bildirimler | 12 | Tamamlandı | 100 | Metrikler (talep bazında ortalama, malzeme/nokta), Canvas grafikleri, israf, CSV; 5 bildirim kuralı, okundu; 13 + 2 test |

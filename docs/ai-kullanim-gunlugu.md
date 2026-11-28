@@ -235,3 +235,21 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `fifo_dagilimi`, `bagis_izi` (takip kodu), `seffaflik_ozeti`; `OncelikServisi.onizleme` / `son_oneri`; öneri sayfasının açılışta ön izleme göstermesi.
 - **Benim kararım / doğrulamam:** FIFO'nun bir tahmin olduğunu ekrana yazdırmayı istedim (bağışçıyı yanıltmamak için). Ön izlemenin kayıt yazmamasını seçtim (her sayfa açılışı şeffaflık kaydını kirletmesin). FIFO bir birim testiyle (100 + 50 giriş, 120 + 10 çıkış), bağış izinin her kalemi eksiksiz paylaştırdığı ve özetin "giren − çıkan = depoda" eşitliği testlerle doğrulandı.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Hafta 12 — Raporlama/Bildirim: Dağıtım Raporu ve Bildirimler
+
+### Kayıt 26 — Metrikler, toplulaştırma ve israf göstergeleri
+- **Tarih:** 28.11.2026
+- **Araç:** Claude
+- **İstem:** "Dağıtım için hangi metrikler anlamlı? Karşılanan ihtiyaç oranını, teslim süresini, israf göstergelerini (son kullanma, atıl stok, kayıp) SQL toplulaştırmasıyla hesapla; farklı birimleri yanlış toplama. CSV dışa aktarma ekle. Beklenen değerleri örnek veriden çıkar."
+- **Çıktı:** `RaporServisi` (özet, malzeme/nokta dökümü, SKT riski, atıl stok, kayıp, CSV); `depoda_kalan_bagis_kalemleri`; Şeffaflık Raporu sayfası ve Canvas grafikleri (`grafik.py`); `tests/test_rapor.py` metrik testleri.
+- **Benim kararım / doğrulamam:** Genel oranın talep bazında ortalama olmasını (birimler karışmasın), yolda/planlı miktarın karşılanmış sayılmamasını, SKT riskinin yalnızca depoda kalan partiyi saymasını seçtim. Grafiklerde 0–100 sabit ölçek ve durum adını şart koştum. Örnek veriden %21,9 ve Battaniye %30 elle hesaplandı ve testlere yazıldı. İlk ekran görüntüsünde değer yazısı kesiliyor ve eksende "4,5" çıkıyordu; ikisi düzeltildi.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E (satır satır: `sozlu-hazirlik/hafta-12.md`)
+
+### Kayıt 27 — Bildirim kuralları, okundu bilgisi ve zamanlama
+- **Tarih:** 28.11.2026
+- **Araç:** Claude
+- **İstem:** "Kritik stok, son kullanma, uzun bekleyen öncelikli talep, uzun yolda ve sorunlu teslim için bildirim kuralları yaz; role ve depoya göre süz; okundu bilgisini kullanıcıya özel tut; arayüz sayıyı dakikada bir güncellesin."
+- **Çıktı:** `BildirimServisi`, `010_bildirim.sql`; frontend üst bant düğmesi ve `BildirimPenceresi`; testler.
+- **Benim kararım / doğrulamam:** Bildirimlerin saklanmayıp hesaplanmasını (veriyle çelişmesin), anahtarın seviyeyi içermesini (durum ağırlaşınca yeniden okunmamış), seviyenin yazıyla da gösterilmesini seçtim. Son kullanma bildirimi ilk sürümde depo görevlisinin giremediği Rapor sayfasına gidiyordu; Envanter'e yönlendirildi. Süresi geçmiş tarihli bağış servis tarafından zaten reddedildiği için test, saati ileri alarak yapıldı. 194 backend + 11 arayüz testi geçiyor.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

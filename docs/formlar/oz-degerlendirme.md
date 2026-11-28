@@ -201,3 +201,25 @@ Teslim kurallarını, veri modelini ve FIFO'yu satır satır anlatabiliyorum. Ş
 
 **Bir sonraki adım için planım:**
 Hafta 12: dağıtım istatistikleri, grafikler ve bildirimler (kritik stok, son kullanma tarihi yaklaşan bağış, uzun bekleyen kritik talep).
+
+---
+
+## Hafta 12
+
+**Bu hafta tamamladığım işler:**
+Şeffaflık Raporu sayfası: karşılanan ihtiyaç oranı, tam/kısmen/ulaşmayan talepler, teslim süresi, tam teslim oranı; malzeme ve ihtiyaç noktası dökümleri; iki grafik; israf göstergeleri (son kullanma tarihi yaklaşan ve depoda duran partiler, atıl stok, hasarlı/kayıp); CSV dışa aktarma. Üst banda bildirimler: kritik stok, son kullanma, uzun bekleyen öncelikli talep, uzun süredir yolda olan dağıtım, sorunlu teslim; dakikada bir güncelleniyor.
+
+**Yeni öğrendiğim kavram/teknoloji:**
+Toplulaştırmada birim tutarlılığı (farklı birimler toplanmaz, talep bazında ortalama), medyanın ortalamadan farkı, yanıltıcı görselden kaçınma (sıfırdan başlayan ölçek, renk + etiket), Tkinter'da `after` ile zamanlama.
+
+**Yapay zekâdan nerede ve nasıl yararlandım:**
+Özet metinleri, metrik seçenekleri ve görselleştirme kuralları için Claude kullandım; hangi metriğin hangi karar sorusuna cevap verdiğini, birimlerin toplanmamasını ve bildirimlerin saklanmayıp hesaplanmasını ben belirledim. Beklenen değerleri elle hesaplayıp testlere yazdım. Ayrıntılar AI günlüğünde (Kayıt 26–27).
+
+**En çok zorlandığım nokta ve nasıl aştım:**
+"Karşılanan ihtiyaç oranı" için tek bir toplam istedim ama talepler farklı birimlerdeydi; toplamak anlamsız sonuç veriyordu. Oranı talep bazında hesaplayıp ortalamasını aldım, dağılımı (tam/kısmen/ulaşmadı) da yanına koydum. Grafikte de ilk sürümde sayım ekseninde "4,5 talep" yazıyordu; ara çizgiyi tam sayıya yuvarladım.
+
+**Kendi kodumu açıklama düzeyim (1–5) ve gerekçesi:** 4
+Metriklerin tanımını ve örnek veriyle hesabını, bildirim kurallarını anlatabiliyorum. Canvas'ta koordinat hesaplarını daha az iyi biliyorum.
+
+**Bir sonraki adım için planım:**
+Hafta 13: test ve hata ayıklama. Test kapsamını ölçmek, sınır ve hata senaryoları eklemek, bir hatayı adım adım ayıklayıp raporlamak.

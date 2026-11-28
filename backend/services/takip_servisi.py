@@ -419,3 +419,36 @@ class TakipServisi:
         return [SeffaflikSatiri(r["ad"], r["birim"], round(r["giren"], 3), round(r["cikan"], 3), round(r["teslim"], 3),
                                 round(r["kayip"], 3), round(r["depoda"], 3), round(acik.get(r["id"], 0), 3))
                 for r in satirlar if r["giren"] or r["cikan"] or r["depoda"] or acik.get(r["id"])]
+
+
+# ================================================== ortak: depoda kalan bağışlar
+def depoda_kalan_bagis_kalemleri(baglanti: sqlite3.Connection, depo_id: Optional[int] = None,
+                                 sadece_skt: bool = True) -> list[dict]:
+    """Hafta 12 (rapor/bildirim): her bağış kaleminden FIFO kabulüyle hâlâ depoda kalan miktar.
+
+    Son kullanma tarihi (SKT) yaklaşan bağışın gerçekten rafta durup durmadığını söyler:
+    tamamı dağıtılmış bir partinin SKT'si israf riski değildir.
+    Döner: [{bagis_id, depo_id, depo, malzeme_id, malzeme, birim, skt, miktar, depoda}]
+    """
+    kalemler = baglanti.execute(
+        """SELECT k.bagis_id, b.depo_id, d.ad AS depo, k.malzeme_id, m.ad AS malzeme, m.birim,
+                  k.son_kullanma_tarihi AS skt, k.miktar
+           FROM bagis_kalemi k JOIN bagis b ON b.id = k.bagis_id JOIN depo d ON d.id = b.depo_id
+           JOIN malzeme m ON m.id = k.malzeme_id
+           WHERE (? IS NULL OR b.depo_id = ?) AND (? = 0 OR k.son_kullanma_tarihi IS NOT NULL)""",
+        (depo_id, depo_id, 1 if sadece_skt else 0)).fetchall()
+    kalan_cache: dict[tuple[int, int], dict[int, float]] = {}
+    sonuc = []
+    for k in kalemler:
+        anahtar = (k["depo_id"], k["malzeme_id"])
+        if anahtar not in kalan_cache:
+            hareketler = baglanti.execute("SELECT * FROM stok_hareketi WHERE depo_id = ? AND malzeme_id = ? "
+                                          "ORDER BY tarih, id", anahtar).fetchall()
+            dagilim = fifo_dagilimi(hareketler)
+            kalan_cache[anahtar] = {}
+            for h in hareketler:
+                if h["bagis_id"] and h["degisim"] > 0:
+                    kalan = sum(m for m, cikis in dagilim.get(h["id"], []) if cikis is None)
+                    kalan_cache[anahtar][h["bagis_id"]] = kalan_cache[anahtar].get(h["bagis_id"], 0) + kalan
+        sonuc.append({**dict(k), "depoda": round(kalan_cache[anahtar].get(k["bagis_id"], 0), 3)})
+    return sonuc

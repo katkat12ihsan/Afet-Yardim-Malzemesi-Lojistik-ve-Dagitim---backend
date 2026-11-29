@@ -2,7 +2,7 @@
 
 **Sürüm:** `v0.11.0` · **Tarih:** 29.11.2026 · **Ortam:** Windows 11, Python 3.12, SQLite (bellek içi test veritabanı)
 **Sonuç:** backend **227 / 227** test geçti, frontend **13 / 13** test geçti. Hata yok, atlanan test yok.
-Ham çıktılar: [hafta-13-test-ciktisi.txt](ekran-goruntuleri/hafta-13-test-ciktisi.txt), [hafta-13-kapsam-son.txt](ekran-goruntuleri/hafta-13-kapsam-son.txt), başlangıç ölçümü [hafta-13-kapsam-baslangic.txt](ekran-goruntuleri/hafta-13-kapsam-baslangic.txt).
+Ham çıktılar: [hafta-13-test-ciktisi.txt](ekran-goruntuleri/hafta-13-test-ciktisi.txt), [hafta-13-arayuz-test-ciktisi.txt](ekran-goruntuleri/hafta-13-arayuz-test-ciktisi.txt), [hafta-13-kapsam-son.txt](ekran-goruntuleri/hafta-13-kapsam-son.txt), başlangıç ölçümü [hafta-13-kapsam-baslangic.txt](ekran-goruntuleri/hafta-13-kapsam-baslangic.txt).
 
 ## 1. Nasıl çalıştırılır
 
@@ -83,6 +83,8 @@ Ayrıntı ve adım adım ayıklama: [Hata-Kaydi.md](Hata-Kaydi.md).
 | H13-5 | Kritik stok bildirimi Kurum'u giremediği Envanter sayfasına götürüyor | `test_her_rol_bildiriminin_sayfasina_girebilir` | Düzeltildi |
 
 Her düzeltmenin testi **regresyon testi** olarak kalıcı: hata geri gelirse test kırılır.
+
+Ekran görüntüleri: [bağış izinde sağlam ulaşan (H13-3)](ekran-goruntuleri/hafta-13-bagis-izi-saglam.png) · ["nan" girişi (H13-1)](ekran-goruntuleri/hafta-13-envanter-nan.png).
 
 ## 6. Kendi yazacağım testler (öğrenci bölümü)
 

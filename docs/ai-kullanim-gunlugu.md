@@ -253,3 +253,21 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `BildirimServisi`, `010_bildirim.sql`; frontend üst bant düğmesi ve `BildirimPenceresi`; testler.
 - **Benim kararım / doğrulamam:** Bildirimlerin saklanmayıp hesaplanmasını (veriyle çelişmesin), anahtarın seviyeyi içermesini (durum ağırlaşınca yeniden okunmamış), seviyenin yazıyla da gösterilmesini seçtim. Son kullanma bildirimi ilk sürümde depo görevlisinin giremediği Rapor sayfasına gidiyordu; Envanter'e yönlendirildi. Süresi geçmiş tarihli bağış servis tarafından zaten reddedildiği için test, saati ileri alarak yapıldı. 194 backend + 11 arayüz testi geçiyor.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Hafta 13 — Test ve Hata Ayıklama
+
+### Kayıt 28 — Kapsam ölçümü ve sınır/hata senaryosu testleri
+- **Tarih:** 29.11.2026
+- **Araç:** Claude
+- **İstem:** "Test kapsamını dal kapsamıyla ölç. Kapsamı düşük servislerde hiç çalışmayan doğrulama kollarını bul ve onları deneyen sınır/hata senaryosu testleri yaz: kötü sayı ve tarih girişi, üst sınırlar, olmayan kayıtlar, yetki, süresi dolmuş oturum. Mutlu yol dışında bir uçtan uca senaryo ekle (eksik/hasarlı teslim)."
+- **Çıktı:** `tests/test_sinir_durumlari.py` (33 test), `.coveragerc`, `pyproject.toml` geliştirici bağımlılığı, `docs/Test-Raporu.md`; başlangıç ve son kapsam çıktıları.
+- **Benim kararım / doğrulamam:** Testlerin beklenen değerlerini elle hesapladım (Un 35/40 = %87,5; FIFO: 40 dağıtımda, 10,5 depoda). İlk çalıştırmalarda 8 test kırmızıydı ve hepsi testteki yanlış varsayımdı (örnek veride olmayan "Genç" noktası, `son_kullanma` yerine `son_kullanma_tarihi` sütunu, oturum tablosundaki `son_kullanma > olusturma` kısıtı, bildirim anahtarının biçimi, `BagisIzi` alan adı): kod değil test düzeltildi. Gerçek hatalar ise ayrı çıktı (Kayıt 29). Kapsamı iki sayıyla raporlamaya karar verdim (%93 tüm paket, %96 alt süreçte çalışan demo betikleri hariç); yalnızca yüksek sayıyı yazmak yanıltırdı. 227 backend + 13 arayüz testi geçiyor.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E (sözlü hazırlık: `sozlu-hazirlik/hafta-13.md`)
+
+### Kayıt 29 — Hata ayıklama ve düzeltmeler (H13-1 … H13-5)
+- **Tarih:** 29.11.2026
+- **Araç:** Claude
+- **İstem:** "Sınır testlerinin bulduğu hataları adım adım ayıkla: önce eski sürümde yeniden üret, kök nedeni göster, en küçük düzeltmeyi yap, her hataya regresyon testi koy. Exe'de beklenmeyen bir hata olursa kullanıcı ne görüyor, onu da çöz."
+- **Çıktı:** `envanter_servisi._sayi` (H13-1), `bagis_servisi.tarih_cevir` (H13-2), `takip_servisi` bağış izinde sağlam miktar (H13-3), frontend `hata_yakalayici.py` (H13-4), `bildirim_servisi._sayfa` (H13-5); `docs/Hata-Kaydi.md`.
+- **Benim kararım / doğrulamam:** H13-1'de ilk tahmin "kg biriminde stoğa NaN yazılıyor" idi ve ilk commit mesajına öyle girdi. `v0.10.0`'ı ayrı bir çalışma kopyasında (`git worktree`) çalıştırınca SQLite'ın NaN'ı NULL saklayıp NOT NULL kısıtıyla reddettiği görüldü; açıklama ayrı bir commit'le düzeltildi. H13-2'yi de eski sürümde yeniden ürettim (`TypeError`). H13-5'i, H12-1 için yalnızca tek örneği değil "her rol, gördüğü her bildirimin sayfasına girebilir" kuralını test etmeyi seçince buldum. Beklenmeyen hatalar için her düğmeye `try/except Exception` koymak yerine tek bir kanca (`report_callback_exception`) seçtim: hata yutulmaz, `hata.log`'a yazılır. Sayımın rezervenin altına inebilmesini (B-1) bilerek düzeltmedim (Hafta 8 kararı: sayım fiziksel gerçeği yazar); davranışını deneyip kaydettim.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

@@ -178,6 +178,8 @@ B8: ikinci kalem geçersizse birinci de stoğa eklenmez. ... ok
 test_kalem_sayisi_siniri (tests.test_sinir_durumlari.BagisSinirTestleri.test_kalem_sayisi_siniri) ... ok
 test_son_kullanma_bugun_kabul_dun_red (tests.test_sinir_durumlari.BagisSinirTestleri.test_son_kullanma_bugun_kabul_dun_red) ... ok
 test_tarih_bicimleri (tests.test_sinir_durumlari.BagisSinirTestleri.test_tarih_bicimleri) ... ok
+test_her_rol_bildiriminin_sayfasina_girebilir (tests.test_sinir_durumlari.BildirimYonlendirmeTesti.test_her_rol_bildiriminin_sayfasina_girebilir)
+H12-1 ve H13-5: bildirim, rolün giremediği sayfaya götürmemeli. ... ok
 test_atama_hatalari_hicbir_dagitim_olusturmaz (tests.test_sinir_durumlari.EslestirmeSinirTestleri.test_atama_hatalari_hicbir_dagitim_olusturmaz) ... ok
 test_iki_kez_iptal (tests.test_sinir_durumlari.EslestirmeSinirTestleri.test_iki_kez_iptal) ... ok
 test_iptal_edilmis_talep_eslestirilemez (tests.test_sinir_durumlari.EslestirmeSinirTestleri.test_iptal_edilmis_talep_eslestirilemez) ... ok
@@ -191,7 +193,7 @@ test_suresi_dolan_oturum (tests.test_sinir_durumlari.KimlikSinirTestleri.test_su
 test_hasarli_teslim_rapora_bildirime_ve_bagis_izine_yansir (tests.test_sinir_durumlari.KismiTeslimSenaryosu.test_hasarli_teslim_rapora_bildirime_ve_bagis_izine_yansir)
 Bağış -> talep -> eşleştirme -> yola çıkış -> eksik/hasarlı teslim -> rapor, bildirim, iz. ... ok
 test_H13_1_nan_inf_ve_bilimsel_gosterim_reddedilir (tests.test_sinir_durumlari.SayiGirisiTestleri.test_H13_1_nan_inf_ve_bilimsel_gosterim_reddedilir)
-Önce: 'nan' ValueError ile çöküyordu (adet), kg'da stoğa NaN yazıyordu. ... ok
+Önce: 'nan' adet'te ValueError, kg'da IntegrityError (NaN -> NULL) ile çöküyordu; '1e3' 1000 sayılıyordu. ... ok
 test_sayi_olmayan_python_degerleri_reddedilir (tests.test_sinir_durumlari.SayiGirisiTestleri.test_sayi_olmayan_python_degerleri_reddedilir) ... ok
 test_sayimda_sifir_kabul_negatif_reddedilir (tests.test_sinir_durumlari.SayiGirisiTestleri.test_sayimda_sifir_kabul_negatif_reddedilir) ... ok
 test_talep_ve_teslim_de_ayni_sayi_kuralini_kullanir (tests.test_sinir_durumlari.SayiGirisiTestleri.test_talep_ve_teslim_de_ayni_sayi_kuralini_kullanir) ... ok
@@ -238,6 +240,6 @@ test_stok_eksi_degil_ve_bagislarla_tutarli (tests.test_veritabani.OrnekVeriTestl
 test_panel_ozeti (tests.test_veritabani.OzetServisiTesti.test_panel_ozeti) ... ok
 
 ----------------------------------------------------------------------
-Ran 226 tests in 8.611s
+Ran 227 tests in 8.539s
 
 OK

@@ -17,3 +17,4 @@
 | Yapay zekâ önerisi | 10 | Tamamlandı | 100 | Claude (JSON şeması), istem v1, doğrulama D1–D6 + uyarılar, kural tabanlı yedek, şeffaflık kaydı, öneri sayfası; 27 + 1 test. Geçerli anahtarla canlı deneme öğrenci anahtarı tanımlayınca yapılacak |
 | Takip ve şeffaflık | 11 | Tamamlandı | 100 | Takip kaydı (hareket kaynağı), teslim onayı T1–T6, eksik teslim talebi yeniden açar, bağış izi (FIFO), şeffaflık özeti; 17 + 2 test |
 | Şeffaflık raporu ve bildirimler | 12 | Tamamlandı | 100 | Metrikler (talep bazında ortalama, malzeme/nokta), Canvas grafikleri, israf, CSV; 5 bildirim kuralı, okundu; 13 + 2 test |
+| Test ve hata ayıklama | 13 | Tamamlandı | 100 | 33 sınır/hata testi (toplam 227 + 13); dal kapsamı %96; H13-1…H13-5 düzeltildi, her birine regresyon testi; 6 bilinen hata kayıtlı |

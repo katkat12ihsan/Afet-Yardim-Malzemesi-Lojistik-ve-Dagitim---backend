@@ -18,6 +18,6 @@ Durum: Planlandı / Devam / Tamamlandı / Gecikti
 | 10 | Yapay zekâ bileşeni | Dağıtım önceliği ve rota önerisi (Claude, çıktı doğrulama, kural tabanlı yedek), `v0.8.0` | Tamamlandı |
 | 11 | İleri modül: takip ve şeffaflık | Takip kaydı, teslim onayı (T1–T6), bağış izi (takip kodu), şeffaflık özeti, `v0.9.0` | Tamamlandı |
 | 12 | Raporlama / bildirim | Karşılanan ihtiyaç oranı, teslim süresi, grafikler, israf (SKT, atıl stok, kayıp), CSV, bildirimler, `v0.10.0` | Tamamlandı |
-| 13 | Test ve hata ayıklama | Test kapsamının artırılması | Planlandı |
+| 13 | Test ve hata ayıklama | Sınır/hata senaryosu testleri, kapsam ölçümü (%91 → %96), 5 hata düzeltildi, test raporu ve hata kaydı, `v0.11.0` | Tamamlandı |
 | 14 | Dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı | README + teknik doküman + çalıştırılabilir paket | Planlandı |
 | 15 | Final + savunma | Final sürüm | Planlandı |

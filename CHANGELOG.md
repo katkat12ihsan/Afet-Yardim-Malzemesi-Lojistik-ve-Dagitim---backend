@@ -9,6 +9,25 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [0.12.0] — 29.11.2026 · Hafta 14 · Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı (etiket: `v0.12.0`)
+
+Ayrıntı: [docs/Teknik-Dokumantasyon.md](docs/Teknik-Dokumantasyon.md) · [docs/Servis-API.md](docs/Servis-API.md).
+
+### Eklenenler
+- `docs/Teknik-Dokumantasyon.md`: projenin giriş noktası (okuyucuya göre yol, mimari, ayarlar tablosu, modüller, veri modeli, dağıtım, geliştirme akışı, kısıtlar).
+- `backend/api_belgesi.py` → `docs/Servis-API.md`: servis API başvurusu **koddan üretilir** (imza, açıklama, fırlatılan hatalar). Belge dizesi olmayan 43 açık metot açıklandı.
+- `tests/test_belgeler.py` (10 test): Servis API kodla güncel, her açık metot belgelenmiş, `.env.example`'daki her ayar okunuyor, belgelerdeki göreli bağlantılar var, sürüm CHANGELOG'da, **depoda gizli anahtar yok**; ayar doğrulaması.
+- `envanter_servisi.tr_aksansiz`, `arama_eslesir`: envanter araması Türkçe karakter ve büyük/küçük harf gözetmez, kategori adıyla da arar (B-2); `tests/test_arama.py` (7 test).
+- `config.sayi_ayari`, `secenek_ayari`, `AYAR_UYARILARI`. Toplam 243 test.
+
+### Düzeltilenler
+- **H14-1** `.env`'deki `AFET_DB_YOLU` okunmuyordu (yalnızca ortam değişkeni).
+- **H14-2** Sayısal ayarda yanlış değer uygulamayı açılışta düşürüyordu; artık varsayılan + uyarı.
+
+### Değişenler
+- `.env.example`: veri klasörü (`AFET_VERI_KLASORU`) ve veritabanı yolu açıklamaları.
+- Sürüm `0.12.0`.
+
 ## [0.11.0] — 29.11.2026 · Hafta 13 · Test ve Hata Ayıklama (etiket: `v0.11.0`)
 
 Ayrıntı: [docs/Test-Raporu.md](docs/Test-Raporu.md) · [docs/Hata-Kaydi.md](docs/Hata-Kaydi.md).

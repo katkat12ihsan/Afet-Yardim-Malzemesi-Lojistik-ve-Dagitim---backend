@@ -53,6 +53,25 @@ def tr_kucuk(metin: str) -> str:
     return metin.replace("I", "ı").replace("İ", "i").lower()
 
 
+_AKSANSIZ = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+
+
+def tr_aksansiz(metin: str) -> str:
+    """Arama için: Türkçe küçük harf + aksansız ('Çadır' -> 'cadir', 'GIDA' -> 'gida').
+
+    Hafta 14 (Hata-Kaydi B-2): kullanıcı klavyesinde Türkçe karakter olmayabilir ya da
+    aceleyle 'cadir' yazar; arama yine bulmalı. Fazla boşluk tek boşluğa iner.
+    """
+    return " ".join(tr_kucuk(metin).translate(_AKSANSIZ).split())
+
+
+def arama_eslesir(sorgu: str, *alanlar: str) -> bool:
+    """Sorgudaki HER kelime alanlardan en az birinde geçiyorsa True ('gida kon' -> Gıda / Konserve)."""
+    kelimeler = tr_aksansiz(sorgu).split()
+    metin = " ".join(tr_aksansiz(a) for a in alanlar)
+    return all(k in metin for k in kelimeler)
+
+
 _TR_ALFABE = "0123456789aâbcçdefgğhıiîjklmnoöprsştuüûvyz"
 _TR_SIRA = {harf: sira for sira, harf in enumerate(_TR_ALFABE)}
 
@@ -165,6 +184,7 @@ class EnvanterServisi:
     # ============================ diğer modüller için (Hafta 7: bağış, eşleştirme)
     # Aynı kurallar her modülde aynı kalsın diye doğrulama burada tek yerde durur.
     def malzeme_getir(self, malzeme_id: int) -> Malzeme:
+        """Malzemeyi id ile getirir; yoksa DogrulamaHatasi (diğer servisler de kullanır)."""
         return self._malzeme(malzeme_id)
 
     def miktari_dogrula(self, deger: Sayi, malzeme: Malzeme, alan: str = "Miktar") -> float:
@@ -177,16 +197,19 @@ class EnvanterServisi:
 
     # ============================================================ okuma
     def erisilebilir_depolar(self, token: str) -> list[Depo]:
+        """Kullanıcının görebildiği depolar (Depo görevlisi yalnızca kendi deposu)."""
         kullanici = self._kullanici(token)
         if kullanici.rol is Rol.DEPO:
             return [self._depolar.getir(kullanici.depo_id)]
         return self._depolar.listele()
 
     def kategoriler(self, token: str) -> list[Kategori]:
+        """Kategoriler, Türkçe alfabe sırasıyla."""
         self._kullanici(token)
         return sorted(self._kategoriler.listele(), key=lambda k: tr_sirala(k.ad))
 
     def malzemeler(self, token: str, kategori_id: Optional[int] = None) -> list[Malzeme]:
+        """Malzemeler (isteğe bağlı kategoriye göre), Türkçe alfabe sırasıyla."""
         self._kullanici(token)
         liste = (self._malzemeler.listele() if kategori_id is None
                  else self._malzemeler.kategoriye_gore(kategori_id))
@@ -194,23 +217,25 @@ class EnvanterServisi:
 
     def stok_listesi(self, token: str, depo_id: int, kategori_id: Optional[int] = None,
                      arama: str = "", sadece_kritik: bool = False) -> list[StokSatiri]:
+        """Deponun stok satırları; kategori, arama (aksansız, malzeme ya da kategori adı) ve kritik süzgeci."""
         self._depo_kontrol(self._kullanici(token), depo_id)
-        arama = tr_kucuk(arama.strip())
         satirlar = [StokSatiri(s["malzeme_id"], s["malzeme"], s["kategori_id"], s["kategori"],
                                s["birim"], s["miktar"], s["kritik_seviye"], s["rezerve"])
                     for s in self._stoklar.depo_envanteri(depo_id)]
         satirlar.sort(key=lambda s: (tr_sirala(s.kategori), tr_sirala(s.malzeme)))
         return [s for s in satirlar
                 if (kategori_id is None or s.kategori_id == kategori_id)
-                and (not arama or arama in tr_kucuk(s.malzeme))
+                and arama_eslesir(arama, s.malzeme, s.kategori)          # B-2: aksansız, kategoriyle
                 and (not sadece_kritik or s.durum != "Normal")]
 
     def hareket_gecmisi(self, token: str, depo_id: int, malzeme_id: Optional[int] = None,
                         limit: int = 100) -> list[sqlite3.Row]:
+        """Deponun (isteğe bağlı tek malzemenin) son stok hareketleri, yeniden eskiye."""
         self._depo_kontrol(self._kullanici(token), depo_id)
         return self._hareketler.gecmis(depo_id, malzeme_id, limit)
 
     def kritik_stoklar(self, token: str) -> list[sqlite3.Row]:
+        """Kritik seviyenin altındaki stoklar (Depo görevlisi yalnızca kendi deposu)."""
         kullanici = self._kullanici(token)
         satirlar = self._stoklar.kritik_stoklar()
         if kullanici.rol is Rol.DEPO:
@@ -219,6 +244,7 @@ class EnvanterServisi:
 
     # =========================================== tanımlar (Yönetici, K6)
     def kategori_ekle(self, token: str, ad: str) -> Kategori:
+        """Yeni kategori (yalnızca Yönetici; ad 2-40 karakter, Türkçe büyük/küçük harf duyarsız tekil)."""
         self._tanim_yetkisi(self._kullanici(token))
         ad = " ".join(ad.split())
         if not 2 <= len(ad) <= 40:
@@ -229,6 +255,7 @@ class EnvanterServisi:
             return self._kategoriler.ekle(Kategori(ad))
 
     def kategori_sil(self, token: str, kategori_id: int) -> None:
+        """Boş kategoriyi siler (yalnızca Yönetici; içinde malzeme varsa reddedilir)."""
         self._tanim_yetkisi(self._kullanici(token))
         if self._malzemeler.kategoriye_gore(kategori_id):
             raise DogrulamaHatasi("Bu kategoride malzeme var; önce malzemeleri taşıyın veya silin.")
@@ -252,6 +279,7 @@ class EnvanterServisi:
 
     def malzeme_ekle(self, token: str, kategori_id: int, ad: str, birim: str,
                      aciklama: str = "") -> Malzeme:
+        """Yeni malzeme tanımı (yalnızca Yönetici; geçerli kategori ve birim, tekil ad)."""
         self._tanim_yetkisi(self._kullanici(token))
         ad = self._malzeme_alanlari(kategori_id, ad, birim)
         with islem(self._baglanti):
@@ -274,6 +302,7 @@ class EnvanterServisi:
 
     def malzeme_guncelle(self, token: str, malzeme_id: int, kategori_id: int, ad: str,
                          birim: str, aciklama: str = "") -> Malzeme:
+        """Malzeme tanımını günceller; kullanımdaki malzemenin birimi değişmez (K7)."""
         self._tanim_yetkisi(self._kullanici(token))
         malzeme = self._malzeme(malzeme_id)
         ad = self._malzeme_alanlari(kategori_id, ad, birim, haric_id=malzeme_id)
@@ -287,6 +316,7 @@ class EnvanterServisi:
         return malzeme
 
     def malzeme_sil(self, token: str, malzeme_id: int) -> None:
+        """Hiçbir kayıtta geçmeyen malzemeyi siler (K7)."""
         self._tanim_yetkisi(self._kullanici(token))
         self._malzeme(malzeme_id)
         if self._malzeme_kullanimda_mi(malzeme_id):                               # K7
@@ -335,6 +365,7 @@ class EnvanterServisi:
 
     def stok_girisi(self, token: str, depo_id: int, malzeme_id: int, miktar: Sayi,
                     aciklama: str = "") -> StokHareketi:
+        """Elle stok girişi; miktar birimine uygun ve 0 < miktar <= 100.000 olmalı (K2, K3)."""
         kullanici = self._kullanici(token)
         self._depo_kontrol(kullanici, depo_id)
         malzeme = self._malzeme(malzeme_id)
@@ -343,6 +374,7 @@ class EnvanterServisi:
 
     def stok_cikisi(self, token: str, depo_id: int, malzeme_id: int, miktar: Sayi,
                     aciklama: str = "") -> StokHareketi:
+        """Elle stok çıkışı; stok eksiye düşmez (K1), planlı dağıtıma ayrılan miktar çıkarılamaz (K9)."""
         kullanici = self._kullanici(token)
         self._depo_kontrol(kullanici, depo_id)
         malzeme = self._malzeme(malzeme_id)
@@ -360,6 +392,7 @@ class EnvanterServisi:
 
     def sayim_duzeltmesi(self, token: str, depo_id: int, malzeme_id: int, sayilan: Sayi,
                          aciklama: str) -> StokHareketi:
+        """Sayılan miktarı stoğa yazar ve farkı 'Sayım' hareketi olarak kaydeder (K4: açıklama zorunlu)."""
         kullanici = self._kullanici(token)
         self._depo_kontrol(kullanici, depo_id)
         malzeme = self._malzeme(malzeme_id)
@@ -374,6 +407,7 @@ class EnvanterServisi:
 
     def kritik_seviye_ayarla(self, token: str, depo_id: int, malzeme_id: int,
                              seviye: Sayi) -> None:
+        """Bir depodaki malzemenin kritik stok seviyesini ayarlar (0 = izlenmez)."""
         kullanici = self._kullanici(token)
         self._depo_kontrol(kullanici, depo_id)
         malzeme = self._malzeme(malzeme_id)

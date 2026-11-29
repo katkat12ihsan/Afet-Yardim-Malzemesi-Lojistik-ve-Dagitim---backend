@@ -1,7 +1,7 @@
 # Hata Kaydı: düzeltilen ve bilinen hatalar
 
 Projede bulunan hataların listesi: ne oldu, nasıl bulundu, nasıl düzeltildi, hangi test geri gelmesini engelliyor.
-Son güncelleme: Hafta 13 (`v0.11.0`). Test sonuçları için: [Test-Raporu.md](Test-Raporu.md).
+Son güncelleme: Hafta 14 (`v0.12.0`). Test sonuçları için: [Test-Raporu.md](Test-Raporu.md).
 
 ## Düzeltilen hatalar
 
@@ -18,6 +18,12 @@ Son güncelleme: Hafta 13 (`v0.11.0`). Test sonuçları için: [Test-Raporu.md](
 | **H13-3** | 13 | Bağış izinde eksik/hasarlı teslimde "ulaşan" = gönderilenin tamamı (40 gönderildi, 35 sağlam, ekranda 40) | Hafta 11'de iz yalnızca dağıtım durumuna bakıyordu; teslim kalemindeki sağlam miktarı kullanmıyordu | Her iz parçasına teslim kaleminin sağlam oranı uygulanır (`IzSatiri.saglam`) | `test_sinir_durumlari.test_hasarli_teslim_rapora_bildirime_ve_bagis_izine_yansir` |
 | **H13-4** | 13 | Düğme komutunda beklenmeyen bir hata olursa exe'de hiçbir şey olmuyordu (mesaj yok, iz yok) | Tkinter hatayı konsola yazar; pencereli exe'de konsol yok | `report_callback_exception`: anlaşılır mesaj + `~/AfetLojistik/hata.log` | frontend `test_beklenmeyen_hata_mesaj_gosterir_ve_hata_log_yazar` |
 | **H13-5** | 13 | Kurum kritik stok bildirimini görüyor ama "İlgili Sayfaya Git" onu giremediği Envanter'e götürüp "erişim engellendi" açıyordu | H12-1'in aynı türden ikinci örneği: sayfa rol düşünülmeden sabit yazılmış | Sayfa role göre uyarlanır: Envanter → İhtiyaç (Stok–Talep Dengesi), o da yoksa Panel | `test_her_rol_bildiriminin_sayfasina_girebilir` (her rol × her bildirim) |
+
+| **H14-1** | 14 | `.env` dosyasındaki `AFET_DB_YOLU` yok sayılıyordu, oysa `.env.example` o satırı gösteriyordu | `config.py` bu değeri yalnızca ortam değişkeninden (`os.getenv`) okuyordu | `config.ayar()` ile okunur (ortam değişkeni > `.env` > varsayılan) | `test_belgeler.test_env_ornegindeki_her_ayar_okunuyor` |
+| **H14-2** | 14 | `.env`'de sayısal bir ayara yanlış değer (`HARITA_ZAMAN_ASIMI_SN=alti`) yazılınca uygulama hiç açılmıyordu (exe'de mesaj da yok) | `float(...)` modül içe aktarılırken `ValueError` | `sayi_ayari` / `secenek_ayari`: varsayılan + uyarı (giriş ekranı, `--kontrol`) | `test_belgeler.AyarTestleri` (alt süreçte içe aktarma dahil) |
+| **H14-3** | 14 | `main.py` sözdizimi hatası: uygulama açılmıyordu (yalnızca `hafta-14` dalında, sürüme girmedi) | Benim düzenleme betiğimde `\n` kaçışı gerçek satır sonuna dönüştü; arayüz testleri `main.py`'yi içe aktarmıyordu | Satır düzeltildi | frontend `test_baslangic_dosyalari_derlenir` (main.py ve dagitim betikleri derlenir, `import main`) |
+
+**H14-3 nasıl bulundu?** README'deki kurulum adımlarını temiz bir klasörde GitHub'dan sıfırdan çalıştıran deneme, son adımda (`import main`) hata verdi. 14 arayüz testi yeşildi, çünkü hiçbiri `main.py`'yi açmıyordu. Ders: testlerin kapsamadığı tek dosya tam da başlangıç noktasıydı; artık bir test onu derliyor.
 
 H12-1 düzeltilirken yalnızca bildirilen örnek (SKT → Depo) düzeltilmiş, aynı türden hata (kritik stok → Kurum) kalmıştı. Hafta 13'te tek örnek yerine **genel kuralı** test ettim ("her rol, gördüğü her bildirimin sayfasına girebilir"); test ilk çalıştırmada H13-5'i buldu.
 
@@ -75,8 +81,9 @@ Eksi işaretine izin var: "−5" için "0'dan büyük olmalı" mesajı, "sayı o
 | No | Durum | Açıklama | Neden şimdi düzeltilmedi / plan |
 |---|---|---|---|
 | B-1 | Bilinçli kısıt | Sayım düzeltmesi stoğu rezervenin altına indirebilir (50 stok, 30 rezerve, sayım 20). Sonra dağıtım yola çıkarken "Yetersiz stok: depoda 20 kg var, 30 kg istendi" denir ve hiçbir şey değişmez (doğrulandı). | Sayım fiziksel gerçeği yazar (Hafta 8 kararı); engellemek gerçek eksikliği gizler. Dağıtım iptal edilip yeniden planlanmalı. |
-| B-2 | Açık | Envanter araması aksan duyarlı: "cadir" yazınca "Çadır" bulunmuyor; kategori adıyla arama yok | Hafta 14 (arayüz iyileştirme) |
+| B-2 | **Düzeltildi (Hafta 14)** | Envanter araması aksan duyarlıydı: "cadir" yazınca "Çadır" bulunmuyordu; kategori adıyla arama yoktu | `tr_aksansiz` + `arama_eslesir` (her kelime malzeme ya da kategori adında); `tests/test_arama.py` |
 | B-3 | Açık | Harita (OpenRouteService) ve yapay zekâ (Claude) gerçek, geçerli anahtarla denenmedi; yalnızca geçersiz anahtar (403/401) ve zaman aşımı denendi | Anahtarlar kullanıcının `~/AfetLojistik/.env` dosyasına girmesini bekliyor; anahtarsız uygulama kuş uçuşu ve kural tabanlı yedekle çalışıyor |
 | B-4 | Kısıt | SQLite tek bilgisayarda çalışır; aynı veritabanını aynı anda birden çok bilgisayar kullanamaz | Ders kapsamı masaüstü uygulama; çok kullanıcılı sürüm için sunucu veritabanı gerekir |
 | B-5 | Kısıt | Frontend test kapsamı %71; bazı hata iletişim kutusu kolları yalnızca elle denendi | Aynı kurallar servis testlerinde var; Hafta 15'te elle uçtan uca senaryo |
-| B-6 | Kısıt | Exe imzasız: Windows SmartScreen ilk açılışta uyarı gösterebilir | Kod imzalama sertifikası ücretli; OKUBENI'de "Yine de çalıştır" adımı yazılı |
+| B-6 | Kısıt | Exe imzasız: Windows SmartScreen ilk açılışta uyarı gösterebilir | Kod imzalama sertifikası ücretli; OKUBENI ve frontend `dagitim/README.md`'de "Yine de çalıştır" adımı yazılı |
+| B-7 | Kısıt | Arayüz yazı boyutu sabit (Windows ölçeklendirmesine uyar, uygulama içinden büyütülemez) | Erişilebilirlik için sonraki adım; Hafta 14'te klavye kullanımı ve hata mesajları iyileştirildi |

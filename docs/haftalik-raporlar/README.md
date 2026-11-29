@@ -18,5 +18,6 @@ Her hafta için iki belge vardır, ikisi de **Word** ve **PDF** olarak:
 | 11 | İleri Modül: Takip ve Şeffaflık | [Markdown](hafta-11.md) · [Word](word/Hafta-11-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-11-Ilerleme-Raporu.pdf) | Kayıt 24–25 · [Word](word/Hafta-11-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-11-AI-Kullanim-Gunlugu.pdf) |
 | 12 | Raporlama/Bildirim: Dağıtım Raporu ve Bildirimler | [Markdown](hafta-12.md) · [Word](word/Hafta-12-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-12-Ilerleme-Raporu.pdf) | Kayıt 26–27 · [Word](word/Hafta-12-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-12-AI-Kullanim-Gunlugu.pdf) |
 | 13 | Test ve Hata Ayıklama | [Markdown](hafta-13.md) · [Word](word/Hafta-13-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-13-Ilerleme-Raporu.pdf) | Kayıt 28–29 · [Word](word/Hafta-13-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-13-AI-Kullanim-Gunlugu.pdf) |
+| 14 | Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı | [Markdown](hafta-14.md) · [Word](word/Hafta-14-Ilerleme-Raporu.docx) · [PDF](pdf/Hafta-14-Ilerleme-Raporu.pdf) | Kayıt 30–31 · [Word](word/Hafta-14-AI-Kullanim-Gunlugu.docx) · [PDF](pdf/Hafta-14-AI-Kullanim-Gunlugu.pdf) |
 
 Tüm haftaların AI kayıtları tek dosyada: [ai-kullanim-gunlugu.md](../ai-kullanim-gunlugu.md). Word ve PDF sürümleri bu dosyadan haftalara bölünerek üretilir; günlükte bir değişiklik olursa belgeler yeniden üretilir.

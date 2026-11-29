@@ -315,6 +315,7 @@ class OncelikServisi:
         return self._kimlik.modul_erisimi(token, MODUL_ONERI)
 
     def servis_durumu(self) -> str:
+        """Ekranda gösterilecek yapay zekâ durumu (anahtar tanımlı mı, hangi model)."""
         if self._istemci.anahtar_var:
             return f"Yapay zekâ: Claude ({self._istemci.model}) · API anahtarı tanımlı"
         return ("Yapay zekâ: API anahtarı tanımlı değil — kural tabanlı öncelik kullanılır "
@@ -435,6 +436,7 @@ class OncelikServisi:
                                        sure_ms, giris, cikis)
 
     def kayitlar(self, token: str, limit: int = 50) -> list[sqlite3.Row]:
+        """Yapay zekâ istek kayıtları (şeffaflık): kim, ne zaman, kaynak, sonuç, hata."""
         self._yetki(token)
         return self._kayitlar.gecmis(limit)
 

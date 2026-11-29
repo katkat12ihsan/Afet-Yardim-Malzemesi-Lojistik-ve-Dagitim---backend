@@ -224,6 +224,7 @@ class TakipServisi:
                JOIN malzeme m ON m.id = dk.malzeme_id WHERE dk.dagitim_id = ? ORDER BY dk.id""", (dagitim_id,))]
 
     def teslim_formu(self, token: str, dagitim_id: int) -> TeslimBekleyen:
+        """Yoldaki tek bir dağıtımın teslim onayı formu (kalemler ve gönderilen miktarlar)."""
         bekleyen = next((b for b in self.teslim_bekleyenler(token) if b.dagitim_id == dagitim_id), None)
         if bekleyen is None:
             raise DogrulamaHatasi("Bu dağıtım teslim onayı bekleyenler arasında değil (yalnızca 'Yolda' dağıtım).")
@@ -314,6 +315,7 @@ class TakipServisi:
         return round(sayi, 3)
 
     def teslim_onayi(self, token: str, dagitim_id: int) -> Optional[TeslimOzeti]:
+        """Bir dağıtımın teslim onayı özeti; onay yoksa None."""
         self._yetki(token)
         r = self._sorgu(
             """SELECT o.dagitim_id, n.ad AS nokta, o.teslim_alan, o.teslim_tarihi, o.sonuc, o.aciklama,
@@ -331,6 +333,7 @@ class TakipServisi:
                            r["onaylayan"], r["gonderilen"], r["teslim_edilen"], r["hasarli"])
 
     def teslim_edilenler(self, token: str, limit: int = 100) -> list[TeslimOzeti]:
+        """Son teslim onayları (sonuç, sağlam/hasarlı/kayıp miktar)."""
         self._yetki(token)
         idler = [r["dagitim_id"] for r in self._sorgu(
             "SELECT dagitim_id FROM teslim_onayi ORDER BY teslim_tarihi DESC, id DESC LIMIT ?", (limit,))]

@@ -271,3 +271,21 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `envanter_servisi._sayi` (H13-1), `bagis_servisi.tarih_cevir` (H13-2), `takip_servisi` bağış izinde sağlam miktar (H13-3), frontend `hata_yakalayici.py` (H13-4), `bildirim_servisi._sayfa` (H13-5); `docs/Hata-Kaydi.md`.
 - **Benim kararım / doğrulamam:** H13-1'de ilk tahmin "kg biriminde stoğa NaN yazılıyor" idi ve ilk commit mesajına öyle girdi. `v0.10.0`'ı ayrı bir çalışma kopyasında (`git worktree`) çalıştırınca SQLite'ın NaN'ı NULL saklayıp NOT NULL kısıtıyla reddettiği görüldü; açıklama ayrı bir commit'le düzeltildi. H13-2'yi de eski sürümde yeniden ürettim (`TypeError`). H13-5'i, H12-1 için yalnızca tek örneği değil "her rol, gördüğü her bildirimin sayfasına girebilir" kuralını test etmeyi seçince buldum. Beklenmeyen hatalar için her düğmeye `try/except Exception` koymak yerine tek bir kanca (`report_callback_exception`) seçtim: hata yutulmaz, `hata.log`'a yazılır. Sayımın rezervenin altına inebilmesini (B-1) bilerek düzeltmedim (Hafta 8 kararı: sayım fiziksel gerçeği yazar); davranışını deneyip kaydettim.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Hafta 14 — Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı
+
+### Kayıt 30 — Teknik dokümantasyon, Servis API, README ve belge testleri
+- **Tarih:** 29.11.2026
+- **Araç:** Claude
+- **İstem:** "Projeye bir giriş belgesi yaz: okuyucu türüne göre yol, mimari özeti, tüm ayarların tablosu, modüller, veri modeli, dağıtım. Servis API listesini elle değil koddan üret ve güncelliğini test et. README'yi tamamla: hızlı başlangıç, ayarlar, erişilebilirlik, sorun giderme. Kurulum adımlarını temiz bir klasörde GitHub'dan sıfırdan dene; gerçek veriye dokunma."
+- **Çıktı:** `docs/Teknik-Dokumantasyon.md`, `backend/api_belgesi.py` → `docs/Servis-API.md`, 43 metoda belge dizesi, `tests/test_belgeler.py`, frontend README bölümleri, temiz kurulum günlüğü.
+- **Benim kararım / doğrulamam:** Belge dizelerinden üçü ilk hâliyle yanlıştı (panel özetinin içeriği, talep listesinin "yolda" alanı, dağıtım durum geçişleri); kodla karşılaştırıp düzelttim. Tablo sayısını ("11 + 9") veritabanından saydırdım: 22 çıktı, düzelttim. Belge testi yazarken `.env.example`'daki `AFET_DB_YOLU`'nun hiç okunmadığını buldum (H14-1). Temiz ortam denemesinde frontend kurulumu baştan sona geçti; backend'de kırmızı kalan iki test, o anda henüz yazılmamış CHANGELOG girdisi ve haftalık raporu bekleyen belge testleriydi (beklenen).
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E (sözlü hazırlık: `sozlu-hazirlik/hafta-14.md`)
+
+### Kayıt 31 — Kullanılabilirlik, ayar doğrulaması ve exe derleme betiği
+- **Tarih:** 29.11.2026
+- **Araç:** Claude
+- **İstem:** "Envanter aramasını Türkçe karakter ve kategori adıyla çalışır yap. Her iletişim penceresinde Enter/Esc ve ilk alana odak olsun. Yanlış bir ayar uygulamayı düşürmesin. Exe derlemesini depoya al: ayrı sanal ortam, sabit PyInstaller, sürüm bilgisi koddan, derlenen exe'yi doğrula."
+- **Çıktı:** `tr_aksansiz`, `arama_eslesir`, `ortak.klavye`, üst bant düzeltmesi; `sayi_ayari`, `secenek_ayari`, `AYAR_UYARILARI`; frontend `dagitim/` (`exe_derle.ps1`, `afet_lojistik_exe.py`, `surum_dosyasi.py`, `README.md`); arama, klavye ve ayar testleri.
+- **Benim kararım / doğrulamam:** Aramada kelimelerin hepsinin geçmesini (VE) seçtim ("gida konserve" daraltsın). Yanlış ayarda uygulamayı durdurmak yerine varsayılan + görünür uyarı seçtim. Ayar uyarısını `main.py`'ye eklerken düzenleme betiğindeki `\n` kaçışı gerçek satır sonuna dönüştü ve `main.py` derlenmez oldu; 14 arayüz testi bunu yakalamadı, temiz ortam denemesi yakaladı (H14-3). Düzelttim ve `main.py`'yi derleyen bir test ekledim. Derleme betiğini gerçekten çalıştırdım: 21,2 MB exe üretti, `--kontrol` geçti.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

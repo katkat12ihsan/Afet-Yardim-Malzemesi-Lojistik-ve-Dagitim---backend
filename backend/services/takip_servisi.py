@@ -104,6 +104,7 @@ class IzSatiri:
     teslim_sonucu: str = ""        # teslim onayı sonucu (Tam/Eksik/Hasarlı) ya da ""
     tarih: str = ""
     aciklama: str = ""
+    saglam: Optional[float] = None # teslim onayında bu parçanın sağlam ulaşan kısmı (Hafta 13, H13-3)
 
 
 @dataclass(frozen=True)
@@ -115,7 +116,14 @@ class KalemIzi:
 
     @property
     def teslim_noktasina_ulasan(self) -> float:
-        return round(sum(s.miktar for s in self.dagilim if s.tur == "dagitim" and s.durum == "Teslim edildi"), 3)
+        """Sağlam teslim edilen miktar.
+
+        Hafta 13 düzeltmesi (Hata-Kaydi H13-3): önceden teslim edilen dağıtıma çıkan miktarın
+        tamamı sayılıyordu; eksik/hasarlı teslimde bağışçıya "40 ulaştı" gösteriliyor, oysa
+        sağlam 35'ti. Şeffaflık özeti ve rapor da yalnızca sağlam teslimi sayar.
+        """
+        return round(sum(s.miktar if s.saglam is None else s.saglam
+                         for s in self.dagilim if s.tur == "dagitim" and s.durum == "Teslim edildi"), 3)
 
 
 @dataclass(frozen=True)
@@ -357,6 +365,11 @@ class TakipServisi:
             """SELECT g.id, g.durum, n.ad AS nokta, o.sonuc FROM dagitim g
                JOIN ihtiyac_noktasi n ON n.id = g.ihtiyac_noktasi_id
                LEFT JOIN teslim_onayi o ON o.dagitim_id = g.id""")}
+        saglam_orani = {(r["dagitim_id"], r["malzeme_id"]): r["oran"] for r in self._sorgu(
+            """SELECT dk.dagitim_id, dk.malzeme_id,
+                      SUM(tk.teslim_edilen) / NULLIF(SUM(tk.gonderilen), 0) AS oran
+               FROM teslim_kalemi tk JOIN dagitim_kalemi dk ON dk.id = tk.dagitim_kalemi_id
+               GROUP BY dk.dagitim_id, dk.malzeme_id""")}
         kalem_izleri = []
         for k in self._sorgu("""SELECT k.malzeme_id, m.ad AS malzeme, m.birim, k.miktar FROM bagis_kalemi k
                                 JOIN malzeme m ON m.id = k.malzeme_id WHERE k.bagis_id = ? ORDER BY k.id""", (b["id"],)):
@@ -370,8 +383,10 @@ class TakipServisi:
                         satirlar.append(IzSatiri("depoda", miktar, aciklama=f"{b['depo']} deposunda"))
                     elif cikis["dagitim_id"] and cikis["dagitim_id"] in dagitim_bilgisi:
                         d = dagitim_bilgisi[cikis["dagitim_id"]]
+                        oran = saglam_orani.get((d["id"], k["malzeme_id"]))
                         satirlar.append(IzSatiri("dagitim", miktar, d["id"], d["nokta"], d["durum"], d["sonuc"] or "",
-                                                 cikis["tarih"], f"Dağıtım #{d['id']}"))
+                                                 cikis["tarih"], f"Dağıtım #{d['id']}",
+                                                 None if oran is None else round(miktar * oran, 3)))
                     else:
                         satirlar.append(IzSatiri("diger_cikis", miktar, tarih=cikis["tarih"],
                                                  aciklama=cikis["aciklama"] or cikis["tur"]))
@@ -386,8 +401,9 @@ class TakipServisi:
             anahtar = (s.tur, s.dagitim_id, s.aciklama if s.tur == "diger_cikis" else "")
             if anahtar in toplam:
                 eski = toplam[anahtar]
+                saglam = None if eski.saglam is None and s.saglam is None else                     round((eski.saglam or 0) + (s.saglam or 0), 3)
                 toplam[anahtar] = IzSatiri(eski.tur, round(eski.miktar + s.miktar, 3), eski.dagitim_id, eski.nokta,
-                                           eski.durum, eski.teslim_sonucu, eski.tarih, eski.aciklama)
+                                           eski.durum, eski.teslim_sonucu, eski.tarih, eski.aciklama, saglam)
             else:
                 toplam[anahtar] = s
         return sorted(toplam.values(), key=lambda s: ({"dagitim": 0, "diger_cikis": 1, "depoda": 2}[s.tur], s.tarih))

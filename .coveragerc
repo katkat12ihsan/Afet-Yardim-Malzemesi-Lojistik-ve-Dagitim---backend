@@ -1,0 +1,15 @@
+# Hafta 13: test kapsamı ayarları (python -m coverage run -m unittest)
+[run]
+branch = True
+source = backend
+omit =
+    # komut satırı demo betikleri: KomutSatiriTesti alt süreçte çalıştırır, kapsam aracı göremez
+    backend/data/kurulum.py
+    backend/data/sorgu_ornekleri.py
+
+[report]
+skip_empty = True
+show_missing = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

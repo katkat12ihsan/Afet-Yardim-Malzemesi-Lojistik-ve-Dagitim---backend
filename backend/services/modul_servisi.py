@@ -15,7 +15,7 @@ Hafta 12: Şeffaflık Raporu "Hazır" (dağıtım istatistikleri, grafikler, isr
 from dataclasses import dataclass
 
 HAZIR, KISMEN, PLANLANDI = "Hazır", "Kısmen", "Planlandı"
-GUNCEL_HAFTA = 12                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
+GUNCEL_HAFTA = 13                   # tamamlanan son hafta; "Hazır" modül bundan ileri olamaz
 
 
 @dataclass(frozen=True)

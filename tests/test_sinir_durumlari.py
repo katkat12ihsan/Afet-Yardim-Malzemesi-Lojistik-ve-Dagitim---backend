@@ -184,6 +184,44 @@ class EslestirmeSinirTestleri(SinirTesti):
             self.esl.eslestir(self.kurum, t.id, [(self.depo["Bingöl"], 1)])
 
 
+# ============================================================= tanım (Yönetici) sınırları
+class TanimSinirTestleri(SinirTesti):
+    def test_kategori_ve_malzeme_alan_hatalari(self):
+        for cagri in (lambda: self.env.kategori_ekle(self.yonetici, "x"),
+                      lambda: self.env.kategori_ekle(self.yonetici, "  gıda "),            # var olan, boşluklu
+                      lambda: self.env.malzeme_ekle(self.yonetici, 999_999, "Mercimek", "kg"),
+                      lambda: self.env.malzeme_ekle(self.yonetici, self.kategori_un(), "M", "kg"),
+                      lambda: self.env.malzeme_ekle(self.yonetici, self.kategori_un(), "Mercimek", "ton"),
+                      lambda: self.env.malzeme_ekle(self.yonetici, self.kategori_un(), "UN", "kg")):  # aynı ad
+            with self.assertRaises(DogrulamaHatasi):
+                cagri()
+
+    def kategori_un(self):
+        return next(m.kategori_id for m in self.env.malzemeler(self.yonetici) if m.id == self.un)
+
+    def test_dolu_ve_olmayan_kategori_silinemez(self):
+        with self.assertRaises(DogrulamaHatasi):
+            self.env.kategori_sil(self.yonetici, self.kategori_un())
+        k = self.env.kategori_ekle(self.yonetici, "Geçici Kategori")
+        self.env.kategori_sil(self.yonetici, k.id)
+        with self.assertRaises(DogrulamaHatasi):
+            self.env.kategori_sil(self.yonetici, k.id)
+
+    def test_kullanilmayan_malzemenin_birimi_degisir_kullanilanin_degismez(self):
+        self.env.malzeme_guncelle(self.yonetici, self.un, self.kategori_un(), "Un", "koli")      # henüz hareket yok
+        self.env.stok_girisi(self.depocu, self.depocu_depo, self.un, 3)
+        with self.assertRaises(DogrulamaHatasi):
+            self.env.malzeme_guncelle(self.yonetici, self.un, self.kategori_un(), "Un", "kg")
+        with self.assertRaises(DogrulamaHatasi):
+            self.env.malzeme_sil(self.yonetici, self.un)
+
+    def test_sayimda_fark_yoksa_kayit_yazilmaz(self):
+        self.env.stok_girisi(self.depocu, self.depocu_depo, self.un, 4)
+        with self.assertRaises(DogrulamaHatasi) as h:
+            self.env.sayim_duzeltmesi(self.depocu, self.depocu_depo, self.un, "4,0", "Haftalık sayım")
+        self.assertIn("aynı", str(h.exception))
+
+
 # ================================================================== kimlik sınırları
 class KimlikSinirTestleri(SinirTesti):
     def test_bos_ve_uydurma_token(self):

@@ -1,0 +1,36 @@
+Name                                      Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------------
+backend\config.py                            44      0      8      0   100%
+backend\data\database.py                     42      6      8      1    82%   26-27, 78-81
+backend\data\kurulum.py                      29     29      8      0     0%   8-46
+backend\data\ornek_veri.py                   83      1     32      1    98%   229
+backend\data\repositories\__init__.py         6      0      0      0   100%
+backend\data\repositories\kullanici.py       29      0      2      0   100%
+backend\data\repositories\rota.py            11      0      0      0   100%
+backend\data\repositories\stok.py            40      3      2      0    93%   51, 102-105
+backend\data\repositories\temel.py           64      1     20      2    96%   36->45, 95
+backend\data\repositories\varliklar.py       47      0      0      0   100%
+backend\data\repositories\yapay_zeka.py      11      1      0      0    91%   23
+backend\data\sorgu_ornekleri.py              66     66     14      0     0%   9-114
+backend\entegrasyon\harita_api.py           110      1     24      0    99%   84
+backend\entegrasyon\yapay_zeka.py           103     10     30      3    90%   102-109, 118-119, 162, 164
+backend\guvenlik.py                          40      3     10      1    92%   40-41, 43
+backend\models\__init__.py                    2      0      0      0   100%
+backend\models\entities.py                  162      0      0      0   100%
+backend\services\bagis_servisi.py           124     13     46      7    87%   59, 65, 83-86, 93-94, 104, 106, 130, 165, 172
+backend\services\bildirim_servisi.py         88      2     20      1    97%   47, 79
+backend\services\envanter_servisi.py        222     15     54      9    91%   106, 119, 168-169, 198->200, 207, 210-211, 217-219, 225, 227, 282-284, 354
+backend\services\eslestirme_servisi.py      248     10     78     13    93%   143, 183, 208->210, 226->224, 249, 266, 281, 283, 304, 306, 316, 335, 352->346
+backend\services\hatalar.py                   9      0      0      0   100%
+backend\services\kimlik_servisi.py          174      6     64      7    95%   55, 62, 64, 149, 154->exit, 189, 238, 289->291
+backend\services\modul_servisi.py            18      1      4      1    91%   59
+backend\services\oncelik_servisi.py         264     11     62      7    94%   192-194, 224, 227->229, 244-245, 256, 287, 319, 336->343, 341-342
+backend\services\ozet_servisi.py             25      0      2      0   100%
+backend\services\rapor_servisi.py           158      3     24      2    96%   205, 252-253
+backend\services\rota_servisi.py            115      2     18      2    97%   124, 168
+backend\services\takip_servisi.py           277      9     80      6    96%   174->173, 221, 231, 320, 326-329, 376, 388-389
+backend\services\yetki.py                     9      0      2      0   100%
+-------------------------------------------------------------------------------------
+TOTAL                                      2620    193    612     63    91%
+
+4 empty files skipped.

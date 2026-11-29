@@ -19,6 +19,8 @@ Sorumluluklar:
   K9  (Hafta 8) Planlanmış dağıtımlara ayrılan (rezerve) stok Envanter'den çıkarılamaz.
 """
 
+import math
+import re
 import sqlite3
 from dataclasses import dataclass
 from typing import Optional, Union
@@ -37,6 +39,7 @@ from .kimlik_servisi import KimlikServisi
 
 GECERLI_BIRIMLER = ("adet", "koli", "paket", "kg", "litre")
 TAMSAYI_BIRIMLER = frozenset({"adet", "koli", "paket"})
+_SAYI_METNI = re.compile(r"-?[0-9]+(\.[0-9]+)?")
 MAKS_TEK_HAREKET = 100_000
 MODUL = "envanter"
 
@@ -122,15 +125,30 @@ class EnvanterServisi:
     # ========================================================= doğrulama
     @staticmethod
     def _sayi(deger: Sayi, alan: str) -> float:
-        """Arayüzden gelen '12,5' gibi metinleri de kabul eder (Türkçe ondalık virgül)."""
+        """Arayüzden gelen '12,5' gibi metinleri de kabul eder (Türkçe ondalık virgül).
+
+        Hafta 13 düzeltmesi (Hata-Kaydi H13-1): float() 'nan', 'inf', '1e3', '1_000'
+        metinlerini de sayı sayıyordu. 'nan' adet/koli/paket biriminde tam sayı denetiminde
+        ValueError ile, kg/litre biriminde ise veritabanında (SQLite NaN'ı NULL saklar,
+        stok.miktar NOT NULL) IntegrityError ile çöküyordu; '1e3' ve '1_000' sessizce 1000
+        kabul ediliyordu. Metin artık yalnızca rakam + isteğe bağlı tek ondalık ayraç olabilir;
+        sayı her durumda sonlu olmalı.
+        """
+        if isinstance(deger, bool):
+            raise DogrulamaHatasi(f"{alan} sayı olmalı.")
         if isinstance(deger, str):
             deger = deger.strip().replace(",", ".")
             if not deger:
                 raise DogrulamaHatasi(f"{alan} boş olamaz.")
+            if not _SAYI_METNI.fullmatch(deger):
+                raise DogrulamaHatasi(f"{alan} sayı olmalı (ör. 25 ya da 12,5).")
         try:
-            return round(float(deger), 3)
+            sayi = float(deger)
         except (TypeError, ValueError):
             raise DogrulamaHatasi(f"{alan} sayı olmalı.") from None
+        if not math.isfinite(sayi):
+            raise DogrulamaHatasi(f"{alan} sayı olmalı.")
+        return round(sayi, 3)
 
     def _miktar(self, deger: Sayi, malzeme: Malzeme, alan: str = "Miktar",
                 sifir_olabilir: bool = False) -> float:

@@ -9,6 +9,24 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [0.11.0] — 29.11.2026 · Hafta 13 · Test ve Hata Ayıklama (etiket: `v0.11.0`)
+
+Ayrıntı: [docs/Test-Raporu.md](docs/Test-Raporu.md) · [docs/Hata-Kaydi.md](docs/Hata-Kaydi.md).
+
+### Düzeltilenler
+- **H13-1** Miktar girişinde `nan` uygulamayı çökertiyordu (adet: `ValueError`, kg: `IntegrityError`); `1e3`, `1_000` sessizce 1000 kabul ediliyordu. Metin biçimi denetimi + `math.isfinite` (`envanter_servisi._sayi`; bağış, talep, eşleştirme de bunu kullanır).
+- **H13-2** Son kullanma tarihi `datetime` olarak verilince `TypeError` (`bagis_servisi.tarih_cevir`).
+- **H13-3** Bağış izinde eksik/hasarlı teslimde "ulaşan" gönderilenin tamamıydı; artık yalnızca sağlam teslim (`IzSatiri.saglam`).
+- **H13-5** Kritik stok bildirimi Kurum'u giremediği Envanter sayfasına götürüyordu; bildirim sayfası role göre uyarlanır (`bildirim_servisi._sayfa`).
+
+### Eklenenler
+- `tests/test_sinir_durumlari.py`: 33 sınır/hata senaryosu testi (sayı ve tarih girişi, üst sınırlar, bağışçı doğrulaması, olmayan kayıtlar, çift iptal, atama hataları, süresi dolan/pasif oturum, SQL enjeksiyonu denemesi, her rol × her bildirim, kısmi/hasarlı teslimin uçtan uca zinciri). Toplam 227 test.
+- `.coveragerc` ve `pyproject.toml` geliştirici bağımlılığı (`pip install -e .[gelistirme]` → coverage). Dal kapsamı %91 → %93 (tüm paket), %96 (komut satırı demo betikleri hariç).
+- `docs/Test-Raporu.md`, `docs/Hata-Kaydi.md` (düzeltilen ve bilinen hatalar, H13-1'in adım adım ayıklanması).
+
+### Değişenler
+- `GUNCEL_HAFTA = 13`, sürüm `0.11.0`.
+
 ## [0.10.0] — 28.11.2026 · Hafta 12 · Dağıtım Raporu ve Bildirimler (etiket: `v0.10.0`)
 
 Ayrıntı: [docs/Rapor-ve-Bildirim.md](docs/Rapor-ve-Bildirim.md).

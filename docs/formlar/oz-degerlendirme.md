@@ -223,3 +223,25 @@ Metriklerin tanımını ve örnek veriyle hesabını, bildirim kurallarını anl
 
 **Bir sonraki adım için planım:**
 Hafta 13: test ve hata ayıklama. Test kapsamını ölçmek, sınır ve hata senaryoları eklemek, bir hatayı adım adım ayıklayıp raporlamak.
+
+---
+
+## Hafta 13
+
+**Bu hafta tamamladığım işler:**
+Test kapsamını ölçtüm (%91), kapsamın düşük olduğu servisler için sınır ve hata senaryosu testleri yazdım (33 test). Testler beş gerçek hata buldu: `nan` miktarıyla çökme, `datetime` tarihle çökme, bağış izinde yanlış "ulaşan" miktarı, beklenmeyen hatanın exe'de görünmemesi ve Kurum'u giremediği sayfaya götüren bildirim. Hepsini düzelttim, her birine regresyon testi koydum. Test raporu ve hata kaydını yazdım; bilinen hataları (sayım rezervenin altına inebilir, arama aksan duyarlı, canlı API denenmedi) kayda geçirdim.
+
+**Yeni öğrendiğim kavram/teknoloji:**
+Test piramidi, dal kapsamı (`coverage --branch`), NaN'ın her karşılaştırmada `False` vermesi, SQLite'ın NaN'ı NULL saklaması, Tkinter'da `report_callback_exception`, `git worktree` ile eski sürümü ayrı klasörde çalıştırmak.
+
+**Yapay zekâdan nerede ve nasıl yararlandım:**
+Sınır durumu önerileri ve test iskeletleri için Claude kullandım. Hangi senaryonun önemli olduğunu, beklenen değerleri (ör. %87,5 = 35/40) ve hatanın kök nedenini ben doğruladım; yapay zekânın ilk tahmini ("kg'da stoğa NaN yazılıyor") eski sürümde denenince yanlış çıktı ve düzeltildi. Ayrıntılar AI günlüğünde (Kayıt 28–29).
+
+**En çok zorlandığım nokta ve nasıl aştım:**
+Kırmızı bir testin kodda mı testte mi hata olduğunu ayırmak. Bu hafta sekiz test benim yanlış varsayımım yüzünden kırmızıydı (nokta adı, sütun adı, veritabanı kısıtı, bildirim anahtarı), beş gerçek hata ise ayrıca bulundu. Her kırmızıda önce beklenen değeri elle yeniden hesapladım.
+
+**Kendi kodumu açıklama düzeyim (1–5) ve gerekçesi:** 4
+Her hatanın belirtisini, kök nedenini ve düzeltmesini anlatabiliyorum. Kapsam aracının alt süreçleri neden görmediğini daha az iyi biliyorum.
+
+**Bir sonraki adım için planım:**
+Hafta 14: README ve kurulum yönergesini temiz bir ortamda denemek, envanter aramasını iyileştirmek (B-2), exe derleme betiğini depoya almak. Ayrıca Test-Raporu §6'daki üç testi kendim yazmak.

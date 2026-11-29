@@ -245,3 +245,25 @@ Her hatanın belirtisini, kök nedenini ve düzeltmesini anlatabiliyorum. Kapsam
 
 **Bir sonraki adım için planım:**
 Hafta 14: README ve kurulum yönergesini temiz bir ortamda denemek, envanter aramasını iyileştirmek (B-2), exe derleme betiğini depoya almak. Ayrıca Test-Raporu §6'daki üç testi kendim yazmak.
+
+---
+
+## Hafta 14
+
+**Bu hafta tamamladığım işler:**
+Projeye giriş noktası olan teknik dokümantasyonu yazdım; servis API başvurusunu koddan üreten bir araç ve belgenin güncel kaldığını denetleyen testler ekledim. README'leri tamamladım (hızlı başlangıç, ayarlar, erişilebilirlik, sorun giderme) ve kurulum adımlarını temiz bir klasörde GitHub'dan sıfırdan denedim. Envanter aramasını Türkçe karakter gözetmez hâle getirdim, her pencereye Enter/Esc ekledim. Exe derleme betiğini depoya aldım.
+
+**Yeni öğrendiğim kavram/teknoloji:**
+Okuyucuya göre dokümantasyon, belgeyi koddan üretmek (`inspect`), ortam değişkeni ile `.env` önceliği, PyInstaller'ın ayrı sanal ortamda ve sabit sürümle çalıştırılması, Tkinter'da klavye olaylarını test etmek (`focus_force` + `event_generate`).
+
+**Yapay zekâdan nerede ve nasıl yararlandım:**
+README ve teknik belge taslakları, API belgesi üreticisi ve derleme betiği için Claude kullandım. Belgelerdeki sayıları (tablo sayısı 22, test sayıları) kodla karşılaştırdım; temiz ortam denemesi yapay zekâyla yaptığım bir düzenlemenin `main.py`'yi bozduğunu gösterdi (H14-3). Ayrıntılar AI günlüğünde (Kayıt 30–31).
+
+**En çok zorlandığım nokta ve nasıl aştım:**
+"Belge güncel mi?" sorusunu elle cevaplamak. Belgeyi koddan ürettim ve testlere bağladım: `.env.example` ile kodun uyuşmadığı (H14-1) ve kırık bağlantılar artık test kırmızısı.
+
+**Kendi kodumu açıklama düzeyim (1–5) ve gerekçesi:** 4
+Ayar okuma sırasını, derleme adımlarını ve kurulum yollarını anlatabiliyorum. Mimari ve modül açıklamalarını sözlüden önce kendi cümlelerimle yeniden yazmam gerekiyor (Teknik dokümantasyon §4'teki not).
+
+**Bir sonraki adım için planım:**
+Hafta 15: final sürüm `v1.0.0`, uçtan uca son doğrulama, savunma demosu ve sunum, jüri soruları.

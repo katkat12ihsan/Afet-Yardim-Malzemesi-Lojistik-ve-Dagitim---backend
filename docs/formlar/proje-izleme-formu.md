@@ -18,3 +18,4 @@
 | Takip ve şeffaflık | 11 | Tamamlandı | 100 | Takip kaydı (hareket kaynağı), teslim onayı T1–T6, eksik teslim talebi yeniden açar, bağış izi (FIFO), şeffaflık özeti; 17 + 2 test |
 | Şeffaflık raporu ve bildirimler | 12 | Tamamlandı | 100 | Metrikler (talep bazında ortalama, malzeme/nokta), Canvas grafikleri, israf, CSV; 5 bildirim kuralı, okundu; 13 + 2 test |
 | Test ve hata ayıklama | 13 | Tamamlandı | 100 | 33 sınır/hata testi (toplam 227 + 13); dal kapsamı %96; H13-1…H13-5 düzeltildi, her birine regresyon testi; 6 bilinen hata kayıtlı |
+| Dokümantasyon, arayüz iyileştirme, dağıtım | 14 | Tamamlandı | 100 | Teknik dokümantasyon + Servis API (koddan, testli); README temiz ortamda; arama/klavye/üst bant; `dagitim/exe_derle.ps1`; H14-1…3 düzeltildi; 243 + 15 test |

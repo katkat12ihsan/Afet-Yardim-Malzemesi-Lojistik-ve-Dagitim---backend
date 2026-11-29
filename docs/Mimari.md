@@ -103,6 +103,7 @@ Vize haftasında modüller uçtan uca birleştirildi. Her modül kendi servis s�
 | Yapay zekâ önerisi (10) | `OncelikServisi` | yapay_zeka_kaydi | Eşleştirme (talepler, öneri, planlama), Rota (`depo_nokta_rotasi`), **Claude** (`ClaudeIstemcisi`) |
 | Takip (11) | `TakipServisi` | teslim_onayi, teslim_kalemi | Stok hareketlerinin kaynağı (`bagis_id`, `dagitim_id`), dağıtım ve talepler; `EslestirmeServisi.teslimi_isle` |
 | Rapor ve bildirim (12) | `RaporServisi`, `BildirimServisi` | bildirim_okundu | Talepler, dağıtım ve teslim kalemleri, stok, bağış partileri (FIFO, `depoda_kalan_bagis_kalemleri`); yalnızca okur |
+| Belgeler ve dağıtım (14) | `api_belgesi.py`, frontend `dagitim/` | — | Servis sınıflarını okuyup `Servis-API.md` üretir; exe derlemesi etiketli backend'i kurar |
 | Panel (3–8) | `OzetServisi`, `modul_servisi` | — (yalnızca okur) | talep durumları, kritik stok, modül durumu |
 
 ```mermaid

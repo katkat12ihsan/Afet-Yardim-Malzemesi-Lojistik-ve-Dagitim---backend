@@ -1,0 +1,20 @@
+Not: backend 'unittest' satırındaki 2 başarısız test, o anda henüz yazılmamış CHANGELOG 0.12.0 girdisini ve Hafta 14 raporunu bekleyen belge testleriydi (test_surum_changelogda, test_belgelerdeki_goreli_baglantilar_var); ikisi de belgeler eklenince geçti. Frontend tarafı ilk denemede main.py'deki sözdizimi hatasını (H14-3) buldu; bu, düzeltmeden sonraki ikinci denemedir.
+
+Temiz kurulum denemesi: 29.11.2026 18:36 · ref hafta-14 · Python 3.12.10 · git 2.55.0.windows.5
+Veri klasörü geçici (<temiz>/veri); kullanıcının gerçek veritabanına dokunulmadı.
+--- Backend README › Kurulum
+[OK] git clone backend (hafta-14)                                37s  
+[OK] python -m venv .venv                                        14s  
+[OK] pip install -e .   (anthropic dahil)                        91s  
+[OK] python -m backend.data.kurulum --ornek-veri                  2s  Test kullanıcıları eklendi: yonetici (Yönetici), kurum1 (Kurum), depo1 (Depo) Veritabanı: <temiz>\veri\af
+[OK] python -m backend.data.sorgu_ornekleri                       0s  
+[HATA] python -m unittest                                          15s  Ran 243 tests in 9.393s FAILED (failures=2) 
+--- Frontend README › Elle kurulum (baslat.bat aynı komutları çalıştırır)
+[OK] git clone frontend (hafta-14)                                2s  
+[OK] python -m venv .venv                                        14s  
+[OK] pip install backend @ hafta-14 dalı (etiket henüz yok)   133s  
+[OK] kurulan backend sürümü                                    0s  Kurulum 0.12.0 (Hafta 14 - dokümantasyon ve dağıtım) 
+[OK] python -m backend.data.kurulum --ornek-veri                  0s  Veritabanı: <temiz>\veri\afet_lojistik.db 
+[OK] python -m unittest (arayüz: gerçek pencereler, geçici DB)   6s  Ran 15 tests in 5.300s OK 
+[OK] main.py içe aktarılabiliyor (pencere açmadan)             0s  Kurulum main.py hazır 
+Geçici klasör silindi.

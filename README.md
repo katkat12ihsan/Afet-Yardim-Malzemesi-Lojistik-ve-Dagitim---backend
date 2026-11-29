@@ -10,7 +10,7 @@ Bağış malzemelerinin envanterini yönetip ihtiyaç noktalarına dağıtımı 
 Proje dokümantasyonu (haftalık raporlar, formlar, AI günlüğü) bu depodadır.
 
 > Bilgisayar Uygulamaları I — Proje Tabanlı Öğrenme dersi projesi
-> Durum: **Hafta 13 — Test ve Hata Ayıklama [`v0.11.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.11.0)** · 227 test, dal kapsamı %96, 5 hata düzeltildi · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md) · [Test raporu](docs/Test-Raporu.md) · [Demo senaryosu](docs/Demo-Senaryosu.md)
+> Durum: **Hafta 14 — Dokümantasyon ve Dağıtım Hazırlığı [`v0.12.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.12.0)** · [Teknik dokümantasyon](docs/Teknik-Dokumantasyon.md) · [Servis API](docs/Servis-API.md) · [Test raporu](docs/Test-Raporu.md) · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/Demo-Senaryosu.md)
 
 ## Problem ve amaç
 
@@ -70,7 +70,7 @@ Veritabanı demosu (sorgular + kısıt denemeleri, kalıcı değişiklik yapmaz)
 python -m backend.data.sorgu_ornekleri
 ```
 
-Testler (227 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
+Testler (243 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
 
 ```bash
 python -m unittest
@@ -82,7 +82,7 @@ Sonuçlar, kapsam ve bilinen hatalar: [Test raporu](docs/Test-Raporu.md) · [Hat
 
 Belirli bir sürümün kodu: `git checkout v0.6.0` (vize ara sürümü). Sürümler ve değişiklikler: [CHANGELOG.md](CHANGELOG.md).
 
-Gizli bilgiler (API anahtarları) koda yazılmaz. Harita API anahtarı (OpenRouteService, ücretsiz) **ortam değişkeni** olarak ya da depo dışındaki `C:\Users\<kullanıcı>\AfetLojistik\.env` dosyasında verilir (şablon: `.env.example`):
+Gizli bilgiler (API anahtarları) koda yazılmaz; `tests/test_belgeler.py` depodaki her dosyayı anahtar desenlerine karşı tarar. Tüm ayarlar ve varsayılanları: [Teknik dokümantasyon › Ayarlar](docs/Teknik-Dokumantasyon.md#3-ayarlar-ve-ortam-değişkenleri). Harita API anahtarı (OpenRouteService, ücretsiz) **ortam değişkeni** olarak ya da depo dışındaki `C:\Users\<kullanıcı>\AfetLojistik\.env` dosyasında verilir (şablon: `.env.example`):
 
 ```bat
 setx HARITA_API_ANAHTARI "anahtariniz"
@@ -91,6 +91,8 @@ setx HARITA_API_ANAHTARI "anahtariniz"
 Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak gösterilir. Yapay zekâ önerisi için Anthropic API anahtarı aynı yolla `LLM_API_ANAHTARI` (ya da `ANTHROPIC_API_KEY`) olarak verilir; yoksa kural tabanlı öncelik sıralaması kullanılır. `.env` dosyası depoya yüklenmez.
 
 ## Dokümantasyon
+
+**Başlangıç noktası: [Teknik dokümantasyon](docs/Teknik-Dokumantasyon.md)** (mimari, modüller, ayarlar, dağıtım) · [Servis API başvurusu](docs/Servis-API.md) (koddan üretilir: `python -m backend.api_belgesi`)
 
 - [ER diyagramı](docs/ER-Diyagrami.md) ([görsel](docs/er-diyagrami.svg))
 - [Mimari şema](docs/Mimari.md) ([görsel](docs/mimari-sema.svg))
@@ -112,7 +114,7 @@ Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak g�
 ## Klasör yapısı
 
 ```
-pyproject.toml           paket tanımı (pip install), sürüm 0.11.0; bağımlılık: anthropic
+pyproject.toml           paket tanımı (pip install), sürüm 0.12.0; bağımlılık: anthropic
 CHANGELOG.md             sürümler ve değişiklikler
 backend/                 arayüzden bağımsız çekirdek
   config.py              ayarlar (ortam değişkeni > ~/AfetLojistik/.env > varsayılan)
@@ -123,7 +125,7 @@ backend/                 arayüzden bağımsız çekirdek
   data/                  veri erişim katmanı (SQLite)
     migrations/          numaralı şema dosyaları (001 ilk şema, 002 kullanıcı, 003 stok hareketi, 004 rol değişikliği, 005 eşleştirme, 006 parola sıfırlama, 007 rota önbelleği, 008 yapay zekâ kayıtları, 009 takip ve teslim onayı, 010 bildirim okundu)
     repositories/        CRUD sınıfları
-tests/                   birim + entegrasyon testleri (227 test)
+tests/                   birim + entegrasyon testleri (243 test)
 docs/                    ER, mimari, raporlar, formlar, AI günlüğü, ekran görüntüleri
 ```
 

@@ -34,7 +34,7 @@ class SinirTesti(Sistem):
 # ================================================================ H13-1: sayı girişi
 class SayiGirisiTestleri(SinirTesti):
     def test_H13_1_nan_inf_ve_bilimsel_gosterim_reddedilir(self):
-        """Önce: 'nan' ValueError ile çöküyordu (adet), kg'da stoğa NaN yazıyordu."""
+        """Önce: 'nan' adet'te ValueError, kg'da IntegrityError (NaN -> NULL) ile çöküyordu; '1e3' 1000 sayılıyordu."""
         for malzeme in (self.un, self.m["Battaniye"]):
             for metin in ("nan", "NaN", "inf", "-inf", "1e3", "1_000", "12.5.1", "12,", ",5", "+5", "on iki"):
                 with self.subTest(malzeme=malzeme, metin=metin):

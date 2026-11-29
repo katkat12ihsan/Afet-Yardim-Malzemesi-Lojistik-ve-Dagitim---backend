@@ -128,9 +128,11 @@ class EnvanterServisi:
         """Arayüzden gelen '12,5' gibi metinleri de kabul eder (Türkçe ondalık virgül).
 
         Hafta 13 düzeltmesi (Hata-Kaydi H13-1): float() 'nan', 'inf', '1e3', '1_000'
-        metinlerini de sayı sayıyordu; 'nan' sonraki tam sayı denetiminde ValueError ile
-        çöküyor, kg/litre biriminde ise stoğa NaN yazıyordu. Metin artık yalnızca
-        rakam + isteğe bağlı tek ondalık ayraç olabilir; sayı her durumda sonlu olmalı.
+        metinlerini de sayı sayıyordu. 'nan' adet/koli/paket biriminde tam sayı denetiminde
+        ValueError ile, kg/litre biriminde ise veritabanında (SQLite NaN'ı NULL saklar,
+        stok.miktar NOT NULL) IntegrityError ile çöküyordu; '1e3' ve '1_000' sessizce 1000
+        kabul ediliyordu. Metin artık yalnızca rakam + isteğe bağlı tek ondalık ayraç olabilir;
+        sayı her durumda sonlu olmalı.
         """
         if isinstance(deger, bool):
             raise DogrulamaHatasi(f"{alan} sayı olmalı.")

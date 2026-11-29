@@ -222,6 +222,28 @@ class TanimSinirTestleri(SinirTesti):
         self.assertIn("aynı", str(h.exception))
 
 
+# ====================================================== H12-1 regresyonu: bildirim yönlendirmesi
+class BildirimYonlendirmeTesti(SinirTesti):
+    def test_her_rol_bildiriminin_sayfasina_girebilir(self):
+        """H12-1 ve H13-5: bildirim, rolün giremediği sayfaya götürmemeli.
+
+        H12-1: SKT bildirimi depo görevlisini Rapor'a; H13-5: kritik stok bildirimi Kurum'u Envanter'e götürüyordu.
+        """
+        from backend.services.yetki import erisebilir_mi
+        self.env.kritik_seviye_ayarla(self.depocu, self.depocu_depo, self.m["Battaniye"], 100_000)
+        ileride = BildirimServisi(self.db, self.kimlik, saat=lambda: datetime.now() + timedelta(days=400))
+        gorulen = set()
+        for token in (self.yonetici, self.kurum, self.depocu):
+            kullanici = self.kimlik.oturum_dogrula(token)
+            for b in ileride.bildirimler(token):
+                gorulen.add(b.anahtar.split(":")[0])
+                self.assertTrue(erisebilir_mi(kullanici, b.sayfa), (kullanici.rol, b.anahtar, b.sayfa))
+        self.assertGreaterEqual(len(gorulen), 3, gorulen)          # en az 3 bildirim türü denendi
+        kurum_stok = [b for b in ileride.bildirimler(self.kurum) if b.anahtar.startswith("stok:")]
+        self.assertTrue(kurum_stok)
+        self.assertEqual({b.sayfa for b in kurum_stok}, {"ihtiyac"})   # Stok–Talep Dengesi
+
+
 # ================================================================== kimlik sınırları
 class KimlikSinirTestleri(SinirTesti):
     def test_bos_ve_uydurma_token(self):

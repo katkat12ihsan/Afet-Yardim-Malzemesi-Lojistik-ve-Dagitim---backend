@@ -23,6 +23,7 @@ from backend.data.database import islem
 from backend.models import Kullanici, Rol, TalepDurumu
 
 from .kimlik_servisi import KimlikServisi
+from .yetki import erisebilir_mi
 from .takip_servisi import depoda_kalan_bagis_kalemleri, takip_kodu
 
 KRITIK, UYARI, BILGI = "kritik", "uyari", "bilgi"
@@ -31,6 +32,9 @@ SKT_BILDIRIM_GUN = 30
 BEKLEME_GUN = 3
 YOLDA_SAAT = 24
 SORUNLU_TESLIM_GUN = 7
+# Hafta 13 (Hata-Kaydi H13-5): bildirimin sayfasına rol giremiyorsa gidilecek yedek sayfa.
+# Kurum kritik stok bildirimini görür ama Envanter'e giremez; stoğu İhtiyaç > Stok–Talep Dengesi'nde görür.
+YEDEK_SAYFA = {"envanter": "ihtiyac"}
 
 
 @dataclass(frozen=True)
@@ -134,8 +138,17 @@ class BildirimServisi:
         liste += self._uzun_yolda(depo)
         okunan = {r["anahtar"] for r in self._sorgu("SELECT anahtar FROM bildirim_okundu WHERE kullanici_id = ?",
                                                     (kullanici.id,))}
-        liste = [Bildirim(b.anahtar, b.seviye, b.baslik, b.mesaj, b.sayfa, b.anahtar in okunan) for b in liste]
+        liste = [Bildirim(b.anahtar, b.seviye, b.baslik, b.mesaj, self._sayfa(kullanici, b.sayfa), b.anahtar in okunan)
+                 for b in liste]
         return sorted(liste, key=lambda b: (b.okundu, SEVIYE_SIRASI[b.seviye]))
+
+    @staticmethod
+    def _sayfa(kullanici: Kullanici, sayfa: str) -> str:
+        """Bildirim, kullanıcının girebildiği bir sayfaya götürmeli (yoksa 'erişim engellendi' açılırdı)."""
+        if erisebilir_mi(kullanici, sayfa):
+            return sayfa
+        yedek = YEDEK_SAYFA.get(sayfa)
+        return yedek if yedek and erisebilir_mi(kullanici, yedek) else "panel"
 
     def okunmamis_sayisi(self, token: str) -> int:
         return sum(1 for b in self.bildirimler(token) if not b.okundu)

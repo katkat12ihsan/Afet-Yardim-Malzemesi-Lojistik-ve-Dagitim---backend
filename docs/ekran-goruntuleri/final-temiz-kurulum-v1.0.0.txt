@@ -1,0 +1,18 @@
+Temiz kurulum denemesi: 29.11.2026 19:11 · ref v1.0.0 · Python 3.12.10 · git 2.55.0.windows.5
+Veri klasörü geçici (<temiz>/veri); kullanıcının gerçek veritabanına dokunulmadı.
+--- Backend README › Kurulum
+[OK] git clone backend (v1.0.0)                                  41s  
+[OK] python -m venv .venv                                        13s  
+[OK] pip install -e .   (anthropic dahil)                        73s  
+[OK] python -m backend.data.kurulum --ornek-veri                  1s  Test kullanıcıları eklendi: yonetici (Yönetici), kurum1 (Kurum), depo1 (Depo) Veritabanı: <temiz>\veri\af
+[OK] python -m backend.data.sorgu_ornekleri                       1s  
+[OK] python -m unittest                                          11s  Ran 245 tests in 6.620s OK 
+--- Frontend README › Elle kurulum (baslat.bat aynı komutları çalıştırır)
+[OK] git clone frontend (v1.0.0)                                  2s  
+[OK] python -m venv .venv                                        12s  
+[OK] pip install -r requirements.txt (backend etiketten)        112s  
+[OK] kurulan backend sürümü                                    0s  Kurulum 1.0.0 (Final - Hafta 15) 
+[OK] python -m backend.data.kurulum --ornek-veri                  0s  Veritabanı: <temiz>\veri\afet_lojistik.db 
+[OK] python -m unittest (arayüz: gerçek pencereler, geçici DB)   6s  Ran 15 tests in 5.116s OK 
+[OK] main.py içe aktarılabiliyor (pencere açmadan)             0s  Kurulum main.py hazır 
+Geçici klasör silindi.

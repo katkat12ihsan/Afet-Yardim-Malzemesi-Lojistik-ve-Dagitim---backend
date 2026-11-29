@@ -86,24 +86,29 @@ class BagisServisi:
 
     # ============================================================ okuma
     def depolar(self, token: str) -> list[Depo]:
+        """Bağış girilebilecek depolar (Depo görevlisi yalnızca kendi deposu)."""
         kullanici = self._kullanici(token)
         if kullanici.rol is Rol.DEPO:
             return [DepoRepository(self._baglanti).getir(kullanici.depo_id)]
         return sorted(DepoRepository(self._baglanti).listele(), key=lambda d: tr_sirala(d.ad))
 
     def bagiscilar(self, token: str) -> list[Bagisci]:
+        """Kayıtlı bağışçılar, Türkçe alfabe sırasıyla."""
         self._kullanici(token)
         return sorted(self._bagiscilar.listele(), key=lambda b: tr_sirala(b.ad))
 
     def malzemeler(self, token: str) -> list[Malzeme]:
+        """Bağış formundaki malzeme listesi."""
         self._kullanici(token)
         return sorted(MalzemeRepository(self._baglanti).listele(), key=lambda m: tr_sirala(m.ad))
 
     def bagis_listesi(self, token: str, limit: int = 200) -> list[sqlite3.Row]:
+        """Son bağışlar (Depo görevlisi yalnızca kendi deposu)."""
         kullanici = self._kullanici(token)
         return self._bagislar.liste(kullanici.depo_id if kullanici.rol is Rol.DEPO else None, limit)
 
     def bagis_detayi(self, token: str, bagis_id: int) -> list[sqlite3.Row]:
+        """Bir bağışın kalemleri (Depo görevlisi yalnızca kendi deposunun bağışı, B5)."""
         kullanici = self._kullanici(token)
         bagis = self._bagislar.getir(bagis_id)
         if bagis is None:

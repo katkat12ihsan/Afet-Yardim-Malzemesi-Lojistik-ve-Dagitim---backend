@@ -136,6 +136,7 @@ class RaporServisi:
 
     # ------------------------------------------------------------------ özet
     def ozet(self, token: str) -> RaporOzeti:
+        """Rapor özeti: talep bazında ortalama karşılanma, tam/kısmen/ulaşmadı, teslim süresi, tam teslim oranı, SKT riski."""
         self._yetki(token)
         talepler = self._talep_teslimleri()
         oranlar = [min(t["teslim"] / t["miktar"], 1.0) for t in talepler if t["miktar"] > 0]
@@ -166,6 +167,7 @@ class RaporServisi:
 
     # ------------------------------------------------------------ dökümler
     def malzeme_bazinda(self, token: str) -> list[MalzemeSatiri]:
+        """Malzeme bazında karşılanma: Σ sağlam teslim / Σ talep (aynı birim)."""
         self._yetki(token)
         toplam: dict[tuple, list[float]] = {}
         for t in self._talep_teslimleri():
@@ -178,6 +180,7 @@ class RaporServisi:
                       key=lambda s: (s.karsilanma if s.karsilanma is not None else -1, s.malzeme))
 
     def nokta_bazinda(self, token: str) -> list[NoktaSatiri]:
+        """İhtiyaç noktası bazında talep sayısı, tam karşılanan, ortalama karşılanma, son teslim."""
         self._yetki(token)
         gruplar: dict[int, list] = {}
         for t in self._talep_teslimleri():
@@ -214,6 +217,7 @@ class RaporServisi:
                 for t in self._talep_teslimleri()]
 
     def skt_riski(self, token: str) -> list[SktSatiri]:
+        """Son kullanma tarihi 60 gün içinde ya da geçmiş, depoda kalan partiler ve aynı malzemenin açık talebi."""
         self._yetki(token)
         return self._skt_kalemleri()
 
@@ -224,6 +228,7 @@ class RaporServisi:
                 for s in self._eslestirme.stok_talep_dengesi(token) if s.acik_talep == 0 and s.uygun_stok > 0]
 
     def kayip_hasar(self, token: str) -> list:
+        """Hasarlı ya da kayıp miktarı olan malzemeler (şeffaflık özetinden)."""
         self._yetki(token)
         return [s for s in self._takip.seffaflik_ozeti(token) if s.hasarli_kayip > 0]
 

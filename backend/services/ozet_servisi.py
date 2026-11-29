@@ -37,6 +37,7 @@ class OzetServisi:
         self._kimlik = kimlik
 
     def panel_ozeti(self, token: str) -> PanelOzeti:
+        """Ana panel kartları: malzeme çeşidi, depo ve ihtiyaç noktası sayısı, bekleyen talep, kritik stok."""
         kullanici = self._kimlik.modul_erisimi(token, "panel")
         kritik = StokRepository(self._baglanti).kritik_stoklar()
         if kullanici.rol is Rol.DEPO:

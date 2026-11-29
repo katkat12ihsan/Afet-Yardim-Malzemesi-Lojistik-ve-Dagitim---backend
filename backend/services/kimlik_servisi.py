@@ -56,6 +56,7 @@ class KimlikServisi:
 
     def kayit_ol(self, kullanici_adi: str, ad_soyad: str, parola: str, parola_tekrar: str,
                  rol: Rol, depo_id: Optional[int] = None) -> Kullanici:
+        """Yeni kullanıcı kaydı: kullanıcı adı, ad soyad, parola gücü ve tekrarı, rol/depo doğrulanır; parola hash'lenir."""
         kullanici_adi, ad_soyad = kullanici_adi.strip(), ad_soyad.strip()
         hatalar = []
         if not (3 <= len(kullanici_adi) <= 30) or not kullanici_adi.replace("_", "").replace(".", "").isalnum():
@@ -150,6 +151,7 @@ class KimlikServisi:
         return kullanici
 
     def cikis_yap(self, token: str) -> None:
+        """Oturumu kapatır (çıkış zamanı yazılır); zaten kapalıysa bir şey yapmaz."""
         oturum = self._oturumlar.token_hash_ile_getir(guvenlik.token_ozeti(token))
         if oturum and oturum.cikis_zamani is None:
             oturum.cikis_zamani = _simdi()

@@ -160,10 +160,12 @@ class EslestirmeServisi:
 
     # ============================================================ okuma
     def ihtiyac_noktalari(self, token: str) -> list[IhtiyacNoktasi]:
+        """İhtiyaç noktaları (öncelik ve konumla)."""
         self._yetki(token)
         return self._noktalar.listele()                 # öncelik sırasıyla
 
     def malzemeler(self, token: str) -> list[Malzeme]:
+        """Talep formundaki malzeme listesi."""
         self._yetki(token)
         return sorted(MalzemeRepository(self._baglanti).listele(), key=lambda m: tr_sirala(m.ad))
 
@@ -174,6 +176,7 @@ class EslestirmeServisi:
                             s["talep_tarihi"])
 
     def talepler(self, token: str, sadece_acik: bool = True) -> list[TalepBilgisi]:
+        """Talepler (varsayılan: yalnızca açık olanlar), karşılanan (planlı + yolda + sağlam teslim) ve kalan miktarlarıyla."""
         self._yetki(token)
         return [self._bilgi(s) for s in self._talepler.durum_listesi(sadece_acik)]
 
@@ -184,6 +187,7 @@ class EslestirmeServisi:
         return bilgi
 
     def uygun_stok(self, depo_id: int, malzeme_id: int) -> float:
+        """Depodaki stoktan planlı dağıtımlara ayrılmış (rezerve) miktar düşülmüş hâli."""
         stok = StokRepository(self._baglanti).getir(depo_id, malzeme_id)
         return max(round((stok.miktar if stok else 0) - self._dkalemler.rezerve(depo_id, malzeme_id), 3), 0)
 
@@ -228,6 +232,7 @@ class EslestirmeServisi:
         return sorted(satirlar, key=lambda s: (s.fark, tr_sirala(s.malzeme)))     # en eksik önce
 
     def dagitim_listesi(self, token: str) -> list[sqlite3.Row]:
+        """Dağıtımlar (depo, nokta, durum, kalemler), yeniden eskiye."""
         self._yetki(token, MODUL_DAGITIM)
         return self._dagitimlar.liste()
 
@@ -261,6 +266,7 @@ class EslestirmeServisi:
 
     # ============================================================ yazma
     def talep_ekle(self, token: str, nokta_id: int, malzeme_id: int, miktar: Sayi) -> IhtiyacTalebi:
+        """Yeni ihtiyaç talebi; aynı nokta ve malzeme için açık talep varsa reddedilir (E5)."""
         self._yetki(token)
         if self._noktalar.getir(nokta_id) is None:
             raise DogrulamaHatasi("İhtiyaç noktası bulunamadı.")
@@ -275,6 +281,7 @@ class EslestirmeServisi:
                                                      datetime.now().replace(microsecond=0)))
 
     def talep_iptal(self, token: str, talep_id: int) -> None:
+        """Talebi iptal eder; bağlı dağıtım varsa reddedilir (E6)."""
         self._yetki(token)
         talep = self._talepler.getir(talep_id)
         if talep is None:
@@ -329,6 +336,7 @@ class EslestirmeServisi:
         return olusan
 
     def dagitim_durumu_degistir(self, token: str, dagitim_id: int, yeni: DagitimDurumu) -> Dagitim:
+        """Dağıtım durumu (E7): Planlandı -> Yolda/İptal, Yolda -> İptal (iade). Yolda'da stok düşer; teslim yalnızca teslim onayıyla."""
         kullanici = self._yetki(token, MODUL_DAGITIM)
         dagitim = self._dagitimlar.getir(dagitim_id)
         if dagitim is None:

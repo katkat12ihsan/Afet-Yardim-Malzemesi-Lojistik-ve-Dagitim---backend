@@ -151,6 +151,7 @@ class BildirimServisi:
         return yedek if yedek and erisebilir_mi(kullanici, yedek) else "panel"
 
     def okunmamis_sayisi(self, token: str) -> int:
+        """Üst banttaki sayı: kullanıcının okunmamış bildirim sayısı."""
         return sum(1 for b in self.bildirimler(token) if not b.okundu)
 
     def okundu_isaretle(self, token: str, anahtarlar: Iterable[str]) -> int:

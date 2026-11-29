@@ -53,6 +53,25 @@ def tr_kucuk(metin: str) -> str:
     return metin.replace("I", "ı").replace("İ", "i").lower()
 
 
+_AKSANSIZ = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+
+
+def tr_aksansiz(metin: str) -> str:
+    """Arama için: Türkçe küçük harf + aksansız ('Çadır' -> 'cadir', 'GIDA' -> 'gida').
+
+    Hafta 14 (Hata-Kaydi B-2): kullanıcı klavyesinde Türkçe karakter olmayabilir ya da
+    aceleyle 'cadir' yazar; arama yine bulmalı. Fazla boşluk tek boşluğa iner.
+    """
+    return " ".join(tr_kucuk(metin).translate(_AKSANSIZ).split())
+
+
+def arama_eslesir(sorgu: str, *alanlar: str) -> bool:
+    """Sorgudaki HER kelime alanlardan en az birinde geçiyorsa True ('gida kon' -> Gıda / Konserve)."""
+    kelimeler = tr_aksansiz(sorgu).split()
+    metin = " ".join(tr_aksansiz(a) for a in alanlar)
+    return all(k in metin for k in kelimeler)
+
+
 _TR_ALFABE = "0123456789aâbcçdefgğhıiîjklmnoöprsştuüûvyz"
 _TR_SIRA = {harf: sira for sira, harf in enumerate(_TR_ALFABE)}
 
@@ -195,14 +214,13 @@ class EnvanterServisi:
     def stok_listesi(self, token: str, depo_id: int, kategori_id: Optional[int] = None,
                      arama: str = "", sadece_kritik: bool = False) -> list[StokSatiri]:
         self._depo_kontrol(self._kullanici(token), depo_id)
-        arama = tr_kucuk(arama.strip())
         satirlar = [StokSatiri(s["malzeme_id"], s["malzeme"], s["kategori_id"], s["kategori"],
                                s["birim"], s["miktar"], s["kritik_seviye"], s["rezerve"])
                     for s in self._stoklar.depo_envanteri(depo_id)]
         satirlar.sort(key=lambda s: (tr_sirala(s.kategori), tr_sirala(s.malzeme)))
         return [s for s in satirlar
                 if (kategori_id is None or s.kategori_id == kategori_id)
-                and (not arama or arama in tr_kucuk(s.malzeme))
+                and arama_eslesir(arama, s.malzeme, s.kategori)          # B-2: aksansız, kategoriyle
                 and (not sadece_kritik or s.durum != "Normal")]
 
     def hareket_gecmisi(self, token: str, depo_id: int, malzeme_id: Optional[int] = None,

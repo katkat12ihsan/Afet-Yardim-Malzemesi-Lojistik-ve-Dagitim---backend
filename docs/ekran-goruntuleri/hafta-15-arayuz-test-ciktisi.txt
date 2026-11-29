@@ -1,0 +1,27 @@
+test_baslangic_dosyalari_derlenir (tests.test_arayuz.ArayuzTesti.test_baslangic_dosyalari_derlenir)
+Hafta 14: main.py ve dagitim betikleri sözdizimi hatasız (arayüz testleri main.py'yi içe aktarmıyordu). ... ok
+test_beklenmeyen_hata_mesaj_gosterir_ve_hata_log_yazar (tests.test_arayuz.ArayuzTesti.test_beklenmeyen_hata_mesaj_gosterir_ve_hata_log_yazar)
+H13-4: düğme komutundaki yakalanmamış hata exe'de sessizce kaybolmamalı. ... ok
+test_bildirimler_dugmesi_ve_okundu (tests.test_arayuz.ArayuzTesti.test_bildirimler_dugmesi_ve_okundu) ... ok
+test_depo_rolunde_teslim_sekmesi_yok (tests.test_arayuz.ArayuzTesti.test_depo_rolunde_teslim_sekmesi_yok) ... ok
+test_envanter_aramasi_ve_klavye (tests.test_arayuz.ArayuzTesti.test_envanter_aramasi_ve_klavye)
+Hafta 14: aksansız/kategori araması; iletişim penceresi Enter ile kaydeder, Esc ile kapanır. ... ok
+test_envanterde_gecersiz_sayi_mesajla_reddedilir (tests.test_arayuz.ArayuzTesti.test_envanterde_gecersiz_sayi_mesajla_reddedilir)
+H13-1: 'nan' girilince çökme değil, doğrulama mesajı. ... ok
+test_giris_penceresi_acilir (tests.test_arayuz.ArayuzTesti.test_giris_penceresi_acilir) ... ok
+test_her_rolde_her_sayfa_ve_sekme_hatasiz_acilir (tests.test_arayuz.ArayuzTesti.test_her_rolde_her_sayfa_ve_sekme_hatasiz_acilir) ... ok
+test_menude_yetkisiz_moduller_kilitli (tests.test_arayuz.ArayuzTesti.test_menude_yetkisiz_moduller_kilitli) ... ok
+test_panelde_modul_durumlari_gorunur (tests.test_arayuz.ArayuzTesti.test_panelde_modul_durumlari_gorunur) ... ok
+test_parola_sifirlama_ve_ilk_giriste_yeni_parola (tests.test_arayuz.ArayuzTesti.test_parola_sifirlama_ve_ilk_giriste_yeni_parola)
+Yönetici sıfırlar -> geçici parola bir kez görünür -> kullanıcı girişte kendi parolasını belirler. ... ok
+test_rota_sayfasi_secilen_dagitimin_rotasini_cizer (tests.test_arayuz.ArayuzTesti.test_rota_sayfasi_secilen_dagitimin_rotasini_cizer) ... ok
+test_seffaflik_raporu_grafik_ve_csv (tests.test_arayuz.ArayuzTesti.test_seffaflik_raporu_grafik_ve_csv) ... ok
+test_takip_teslim_onayi_ve_bagis_izi (tests.test_arayuz.ArayuzTesti.test_takip_teslim_onayi_ve_bagis_izi)
+Takip: yoldaki dağıtım için teslim onayı penceresi; bağış izi takip koduyla. ... ok
+test_yapay_zeka_onerisi_sayfasi (tests.test_arayuz.ArayuzTesti.test_yapay_zeka_onerisi_sayfasi)
+Öneri Üret -> ayrı iş parçacığı -> sonuç tabloda; anahtarsız: kural tabanlı ve nedeni. ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.482s
+
+OK

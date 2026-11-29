@@ -1,7 +1,7 @@
 # Hata Kaydı: düzeltilen ve bilinen hatalar
 
 Projede bulunan hataların listesi: ne oldu, nasıl bulundu, nasıl düzeltildi, hangi test geri gelmesini engelliyor.
-Son güncelleme: Hafta 14 (`v0.12.0`). Test sonuçları için: [Test-Raporu.md](Test-Raporu.md).
+Son güncelleme: Hafta 15, final sürüm (`v1.0.0`). Toplam 15 düzeltilen hata, 6 bilinen kısıt. Test sonuçları için: [Test-Raporu.md](Test-Raporu.md).
 
 ## Düzeltilen hatalar
 
@@ -22,6 +22,9 @@ Son güncelleme: Hafta 14 (`v0.12.0`). Test sonuçları için: [Test-Raporu.md](
 | **H14-1** | 14 | `.env` dosyasındaki `AFET_DB_YOLU` yok sayılıyordu, oysa `.env.example` o satırı gösteriyordu | `config.py` bu değeri yalnızca ortam değişkeninden (`os.getenv`) okuyordu | `config.ayar()` ile okunur (ortam değişkeni > `.env` > varsayılan) | `test_belgeler.test_env_ornegindeki_her_ayar_okunuyor` |
 | **H14-2** | 14 | `.env`'de sayısal bir ayara yanlış değer (`HARITA_ZAMAN_ASIMI_SN=alti`) yazılınca uygulama hiç açılmıyordu (exe'de mesaj da yok) | `float(...)` modül içe aktarılırken `ValueError` | `sayi_ayari` / `secenek_ayari`: varsayılan + uyarı (giriş ekranı, `--kontrol`) | `test_belgeler.AyarTestleri` (alt süreçte içe aktarma dahil) |
 | **H14-3** | 14 | `main.py` sözdizimi hatası: uygulama açılmıyordu (yalnızca `hafta-14` dalında, sürüme girmedi) | Benim düzenleme betiğimde `\n` kaçışı gerçek satır sonuna dönüştü; arayüz testleri `main.py`'yi içe aktarmıyordu | Satır düzeltildi | frontend `test_baslangic_dosyalari_derlenir` (main.py ve dagitim betikleri derlenir, `import main`) |
+
+| **H15-1** | 15 | `v0.12.0` etiketinde paket sürümü (`pyproject.toml`) 0.11.0'da, modül planındaki `GUNCEL_HAFTA` 13'te kalmıştı; `pip show` yanlış sürüm gösteriyordu (uygulamanın gösterdiği sürüm doğruydu) | Sürüm üç yerde tutuluyor, Hafta 14'te biri unutuldu | 1.0.0'da üçü aynı | `test_belgeler.test_paket_surumu_uygulama_surumuyle_ayni` |
+| **H15-2** | 15 | Ana Panel'deki açıklama tek satırda kalıp iki yandan kesiliyordu | Etikette satır kırma yoktu | `wraplength` | Final GUI provasının ekran görüntüsünde görüldü |
 
 **H14-3 nasıl bulundu?** README'deki kurulum adımlarını temiz bir klasörde GitHub'dan sıfırdan çalıştıran deneme, son adımda (`import main`) hata verdi. 14 arayüz testi yeşildi, çünkü hiçbiri `main.py`'yi açmıyordu. Ders: testlerin kapsamadığı tek dosya tam da başlangıç noktasıydı; artık bir test onu derliyor.
 

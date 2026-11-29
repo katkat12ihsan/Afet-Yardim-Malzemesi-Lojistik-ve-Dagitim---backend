@@ -267,3 +267,25 @@ Ayar okuma sırasını, derleme adımlarını ve kurulum yollarını anlatabiliy
 
 **Bir sonraki adım için planım:**
 Hafta 15: final sürüm `v1.0.0`, uçtan uca son doğrulama, savunma demosu ve sunum, jüri soruları.
+
+---
+
+## Hafta 15 (final)
+
+**Bu hafta tamamladığım işler:**
+Final sürüm `v1.0.0`. Savunma demosunu otomatik teste çevirdim (ekranda söyleyeceğim her sayı denetleniyor), GUI üzerinden baştan sona prova edip ekran görüntülerini aldım, etiketli sürümü temiz bir klasörde GitHub'dan kurup denedim. Sunum (14 slayt), konuşma notları ve jüri soruları hazır; teknik dokümantasyona ölçeklendirme ve "yeniden yapsam" bölümlerini ekledim.
+
+**Yeni öğrendiğim kavram/teknoloji:**
+Sürüm yönetimi (1.0.0'ın anlamı, sürüm numarasının tek kaynaktan gelmesi), demo senaryosunun test olarak yazılması, teknik sunumun bir mesaj / bir slayt kuralıyla kurulması.
+
+**Yapay zekâdan nerede ve nasıl yararlandım:**
+Sunum taslağı, jüri soruları ve final belgeleri için Claude kullandım. Demodaki sayıları test çalıştırarak doğruladım; sürüm tutarsızlığını (H15-1) ve panel metnindeki kesilmeyi (H15-2) final kontrolünde buldum. Ayrıntılar AI günlüğünde (Kayıt 32–33).
+
+**En çok zorlandığım nokta ve nasıl aştım:**
+Projenin tamamını 10 dakikada anlatılabilir hâle getirmek. Bir bağışın yolculuğunu hikâye olarak seçtim; her adım bir modülü gösteriyor.
+
+**Kendi kodumu açıklama düzeyim (1–5) ve gerekçesi:** 4
+Uçtan uca akışı, kuralları ve kararların gerekçesini anlatabiliyorum. Sunumdan önce modül açıklamalarını kendi cümlelerimle yeniden yazıp demoyu en az iki kez kendim prova etmeliyim.
+
+**Projenin genel değerlendirmesi:**
+Planlanan 13 başlığın hepsi tamamlandı; 245 + 15 test, 15 kayıtlı ve testli hata düzeltmesi, 33 AI günlüğü kaydı. Eksikler: canlı harita/yapay zekâ servisleri gerçek anahtarla denenmedi; tek bilgisayarda çalışıyor.

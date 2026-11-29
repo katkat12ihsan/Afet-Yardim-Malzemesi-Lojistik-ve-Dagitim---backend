@@ -10,7 +10,7 @@ Bağış malzemelerinin envanterini yönetip ihtiyaç noktalarına dağıtımı 
 Proje dokümantasyonu (haftalık raporlar, formlar, AI günlüğü) bu depodadır.
 
 > Bilgisayar Uygulamaları I — Proje Tabanlı Öğrenme dersi projesi
-> Durum: **Hafta 14 — Dokümantasyon ve Dağıtım Hazırlığı [`v0.12.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.12.0)** · [Teknik dokümantasyon](docs/Teknik-Dokumantasyon.md) · [Servis API](docs/Servis-API.md) · [Test raporu](docs/Test-Raporu.md) · vize sürümü [`v0.6.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v0.6.0) · [Değişiklik günlüğü](CHANGELOG.md) · [Demo senaryosu](docs/Demo-Senaryosu.md)
+> Durum: **FİNAL SÜRÜM [`v1.0.0`](https://github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend/tree/v1.0.0)** · tüm modüller hazır ve uçtan uca doğrulandı · [Teknik dokümantasyon](docs/Teknik-Dokumantasyon.md) · [Savunma demosu](docs/Savunma-Demo-Senaryosu.md) · [Sunum](docs/sunum/Savunma-Sunumu.pdf) · [Test raporu](docs/Test-Raporu.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
 ## Problem ve amaç
 
@@ -30,7 +30,7 @@ Bağış malzemeleri envanteri ve dağıtımı düzensiz olduğunda israf ve eks
 | Yapay zekâ: dağıtım önceliği ve rota önerisi | 10 ✅ |
 | Takip ve şeffaflık modülü | 11 ✅ |
 | Dağıtım raporu ve bildirimler | 12 ✅ |
-| Test, dokümantasyon, dağıtım hazırlığı | 13–15 |
+| Test, dokümantasyon, dağıtım hazırlığı | 13–15 ✅ |
 
 ## Teknolojiler
 
@@ -70,7 +70,7 @@ Veritabanı demosu (sorgular + kısıt denemeleri, kalıcı değişiklik yapmaz)
 python -m backend.data.sorgu_ornekleri
 ```
 
-Testler (243 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
+Testler (245 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
 
 ```bash
 python -m unittest
@@ -106,6 +106,7 @@ Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak g�
 - [Dağıtım Raporu ve Bildirimler: metrikler, toplulaştırma kararları, grafikler, israf, bildirim kuralları](docs/Rapor-ve-Bildirim.md)
 - [Test sonuç raporu: test piramidi, kapsam, senaryolar](docs/Test-Raporu.md) · [Hata kaydı: düzeltilen ve bilinen hatalar, adım adım ayıklama](docs/Hata-Kaydi.md)
 - [Vize demo senaryosu (7 dakika)](docs/Demo-Senaryosu.md) · [Değişiklik günlüğü](CHANGELOG.md)
+- **Final:** [Savunma demo senaryosu (10 dakika)](docs/Savunma-Demo-Senaryosu.md) · [Sunum (PDF)](docs/sunum/Savunma-Sunumu.pdf) · [Konuşma notları](docs/sunum/Konusma-Notlari.md)
 - [Sözlü sınav hazırlıkları](docs/sozlu-hazirlik/)
 - [Haftalık raporlar](docs/haftalik-raporlar/): her hafta için ilerleme raporu ve AI kullanım günlüğü, [Word](docs/haftalik-raporlar/word/) ve [PDF](docs/haftalik-raporlar/pdf/) olarak
 - [Yapay zekâ kullanım günlüğü](docs/ai-kullanim-gunlugu.md) (tüm haftalar; haftalık Word/PDF sürümleri raporların yanında)
@@ -114,7 +115,7 @@ Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak g�
 ## Klasör yapısı
 
 ```
-pyproject.toml           paket tanımı (pip install), sürüm 0.12.0; bağımlılık: anthropic
+pyproject.toml           paket tanımı (pip install), sürüm 1.0.0; bağımlılık: anthropic
 CHANGELOG.md             sürümler ve değişiklikler
 backend/                 arayüzden bağımsız çekirdek
   config.py              ayarlar (ortam değişkeni > ~/AfetLojistik/.env > varsayılan)
@@ -125,7 +126,7 @@ backend/                 arayüzden bağımsız çekirdek
   data/                  veri erişim katmanı (SQLite)
     migrations/          numaralı şema dosyaları (001 ilk şema, 002 kullanıcı, 003 stok hareketi, 004 rol değişikliği, 005 eşleştirme, 006 parola sıfırlama, 007 rota önbelleği, 008 yapay zekâ kayıtları, 009 takip ve teslim onayı, 010 bildirim okundu)
     repositories/        CRUD sınıfları
-tests/                   birim + entegrasyon testleri (243 test)
+tests/                   birim + entegrasyon testleri (245 test)
 docs/                    ER, mimari, raporlar, formlar, AI günlüğü, ekran görüntüleri
 ```
 

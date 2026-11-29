@@ -20,4 +20,4 @@ Durum: Planlandı / Devam / Tamamlandı / Gecikti
 | 12 | Raporlama / bildirim | Karşılanan ihtiyaç oranı, teslim süresi, grafikler, israf (SKT, atıl stok, kayıp), CSV, bildirimler, `v0.10.0` | Tamamlandı |
 | 13 | Test ve hata ayıklama | Sınır/hata senaryosu testleri, kapsam ölçümü (%91 → %96), 5 hata düzeltildi, test raporu ve hata kaydı, `v0.11.0` | Tamamlandı |
 | 14 | Dokümantasyon ve dağıtım | Teknik dokümantasyon, Servis API (koddan), README'ler (temiz ortamda denendi), arama ve klavye iyileştirmeleri, exe derleme betiği depoda, ayar doğrulaması, `v0.12.0` | Tamamlandı |
-| 15 | Final + savunma | Final sürüm | Planlandı |
+| 15 | Final | Uçtan uca final doğrulama (demo testi, GUI provası, temiz kurulum), `v1.0.0`, savunma demosu, sunum, jüri soruları, final exe | Tamamlandı |

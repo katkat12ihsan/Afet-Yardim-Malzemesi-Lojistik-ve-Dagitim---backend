@@ -9,6 +9,22 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [1.0.0] — 29.11.2026 · Hafta 15 · FİNAL SÜRÜM (etiket: `v1.0.0`)
+
+Tüm modüller entegre ve uçtan uca doğrulandı. Başlangıç noktası: [docs/Teknik-Dokumantasyon.md](docs/Teknik-Dokumantasyon.md) · savunma: [docs/Savunma-Demo-Senaryosu.md](docs/Savunma-Demo-Senaryosu.md), [docs/sunum/](docs/sunum/Konusma-Notlari.md).
+
+### Eklenenler
+- `tests/test_final_senaryo.py`: final savunma demosu otomatik test olarak; ekranda söylenecek her sayı denetlenir.
+- `docs/Savunma-Demo-Senaryosu.md` (≈ 10 dk, 11 adım, yedek planı), `docs/sunum/Savunma-Sunumu.pdf` (14 slayt; kaynak HTML) ve konuşma notları, `docs/sozlu-hazirlik/hafta-15.md` (jüri soruları).
+- Teknik dokümantasyon: ölçeklendirme (§10) ve değerlendirme / yeniden yapsam (§11).
+- Final GUI provasının ekran görüntüleri (`docs/ekran-goruntuleri/final-01 … final-11`).
+
+### Düzeltilenler
+- **H15-1** Paket sürümü ve modül planı haftası uygulama sürümüyle aynı (test).
+
+### Değişenler
+- Sürüm `1.0.0`; `GUNCEL_HAFTA = 15`. Toplam 245 backend testi.
+
 ## [0.12.0] — 29.11.2026 · Hafta 14 · Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı (etiket: `v0.12.0`)
 
 Ayrıntı: [docs/Teknik-Dokumantasyon.md](docs/Teknik-Dokumantasyon.md) · [docs/Servis-API.md](docs/Servis-API.md).

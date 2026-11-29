@@ -1,5 +1,7 @@
 # Test Sonuç Raporu (Hafta 13)
 
+> **Final (`v1.0.0`) güncellemesi:** backend **245** test (Hafta 14: belge ve ayar testleri 11, arama 7; Hafta 15: final senaryo 1, sürüm tutarlılığı 1), frontend **15** arayüz testi; hepsi geçiyor. Kapsam ölçümü Hafta 13'teki gibidir (%96 / %93). Hafta 14–15'te bulunan hatalar: [Hata-Kaydi.md](Hata-Kaydi.md) (H14-1…H15-2).
+
 **Sürüm:** `v0.11.0` · **Tarih:** 29.11.2026 · **Ortam:** Windows 11, Python 3.12, SQLite (bellek içi test veritabanı)
 **Sonuç:** backend **227 / 227** test geçti, frontend **13 / 13** test geçti. Hata yok, atlanan test yok.
 Ham çıktılar: [hafta-13-test-ciktisi.txt](ekran-goruntuleri/hafta-13-test-ciktisi.txt), [hafta-13-arayuz-test-ciktisi.txt](ekran-goruntuleri/hafta-13-arayuz-test-ciktisi.txt), [hafta-13-kapsam-son.txt](ekran-goruntuleri/hafta-13-kapsam-son.txt), başlangıç ölçümü [hafta-13-kapsam-baslangic.txt](ekran-goruntuleri/hafta-13-kapsam-baslangic.txt).

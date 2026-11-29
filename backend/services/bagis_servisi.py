@@ -51,7 +51,13 @@ class KalemGirdisi:
 
 
 def tarih_cevir(deger: Tarih, alan: str = "Son kullanma tarihi") -> Optional[date]:
-    """'2027-06-30', '30.06.2027' ya da date nesnesini kabul eder; boşsa None."""
+    """'2027-06-30', '30.06.2027' ya da date nesnesini kabul eder; boşsa None.
+
+    Hafta 13 düzeltmesi (Hata-Kaydi H13-2): datetime, date'in alt sınıfı olduğu için
+    olduğu gibi dönüyordu; sonra date ile karşılaştırılınca TypeError veriyordu.
+    """
+    if isinstance(deger, datetime):
+        return deger.date()
     if deger is None or isinstance(deger, date):
         return deger
     deger = deger.strip()

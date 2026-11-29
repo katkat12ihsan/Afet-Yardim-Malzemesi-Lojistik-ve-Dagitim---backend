@@ -70,6 +70,11 @@ class BelgeTestleri(unittest.TestCase):
         surum = config.SURUM.split()[0]
         self.assertTrue(f"## [{surum}]" in (PROJE / "CHANGELOG.md").read_text(encoding="utf-8"), f"CHANGELOG.md: {surum} girdisi yok")
 
+    def test_paket_surumu_uygulama_surumuyle_ayni(self):
+        """H15-1: v0.12.0'da pyproject.toml 0.11.0'da kalmıştı (pip show yanlış sürüm gösteriyordu)."""
+        paket = re.search(r'^version = "([^"]+)"', (PROJE / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+        self.assertEqual(paket, config.SURUM.split()[0])
+
     def test_depoda_gizli_anahtar_yok(self):
         dosyalar = depo_dosyalari()
         if not dosyalar:

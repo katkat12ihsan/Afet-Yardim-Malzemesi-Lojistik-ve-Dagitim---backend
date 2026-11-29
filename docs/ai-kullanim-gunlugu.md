@@ -289,3 +289,21 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `tr_aksansiz`, `arama_eslesir`, `ortak.klavye`, üst bant düzeltmesi; `sayi_ayari`, `secenek_ayari`, `AYAR_UYARILARI`; frontend `dagitim/` (`exe_derle.ps1`, `afet_lojistik_exe.py`, `surum_dosyasi.py`, `README.md`); arama, klavye ve ayar testleri.
 - **Benim kararım / doğrulamam:** Aramada kelimelerin hepsinin geçmesini (VE) seçtim ("gida konserve" daraltsın). Yanlış ayarda uygulamayı durdurmak yerine varsayılan + görünür uyarı seçtim. Ayar uyarısını `main.py`'ye eklerken düzenleme betiğindeki `\n` kaçışı gerçek satır sonuna dönüştü ve `main.py` derlenmez oldu; 14 arayüz testi bunu yakalamadı, temiz ortam denemesi yakaladı (H14-3). Düzelttim ve `main.py`'yi derleyen bir test ekledim. Derleme betiğini gerçekten çalıştırdım: 21,2 MB exe üretti, `--kontrol` geçti.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Hafta 15 — Final Entegrasyon ve Savunma Hazırlığı
+
+### Kayıt 32 — Final doğrulama: demo testi, GUI provası, sürüm 1.0.0
+- **Tarih:** 29.11.2026
+- **Araç:** Claude
+- **İstem:** "Savunma demosunu adım adım otomatik teste çevir: ekranda söyleyeceğim her sayıyı denetlesin. Aynı senaryoyu arayüz üzerinden çalıştırıp her adımın ekran görüntüsünü al. Sürümü 1.0.0 yap, etiketli sürümü temiz ortamda dene."
+- **Çıktı:** `tests/test_final_senaryo.py`, final ekran görüntüleri (`final-01 … final-11`), sürüm 1.0.0, sürüm tutarlılığı testi.
+- **Benim kararım / doğrulamam:** Senaryonun sayılarını (7 bekleyen talep, 5 bildirim, 48,9 / 63,6 km, %21,9 → %32,4, sağlam ulaşan 35, kalan 5) önce çalıştırarak çıkardım, sonra teste yazdım; karşılanma oranını elle de hesapladım: (1 + 0,667 + 0,3 + 0,95) / 9 = %32,4. Sürümü yükseltirken `v0.12.0` etiketinde `pyproject.toml`'ın 0.11.0'da kaldığını gördüm (H15-1), test ekledim. GUI provasında Ana Panel açıklamasının kesildiğini gördüm (H15-2). Hafta 15'te yeni özellik eklemedim, yalnızca düzeltme ve belge.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E (sözlü hazırlık: `sozlu-hazirlik/hafta-15.md`)
+
+### Kayıt 33 — Savunma demosu, sunum ve jüri soruları
+- **Tarih:** 29.11.2026
+- **Araç:** Claude
+- **İstem:** "10 dakikalık savunma demo senaryosu yaz (bir şey ters giderse planıyla). 14 slaytlık sunum hazırla: her slaytta tek mesaj, demo ekran görüntüleriyle. Olası jüri sorularını ve kısa cevaplarını çıkar; teknik belgeye ölçeklendirme ve 'yeniden yapsam' ekle."
+- **Çıktı:** `docs/Savunma-Demo-Senaryosu.md`, `docs/sunum/Savunma-Sunumu.html` → PDF, `docs/sunum/Konusma-Notlari.md`, `docs/sozlu-hazirlik/hafta-15.md`, Teknik dokümantasyon §10–11.
+- **Benim kararım / doğrulamam:** Sunumu PowerPoint yerine HTML → PDF olarak hazırladık: bu bilgisayarda PowerPoint/LibreOffice yok ve her slaydı ekran görüntüsüyle kontrol edebilmek istedim; PDF her bilgisayarda tam ekran açılır. Her slaydı görüntü olarak inceledim, taşma yok. Jüri sorularının cevaplarını kodla karşılaştırdım (D1–D6 tanımları, parola ayarları). Sunumdaki konuşmayı kendi cümlelerimle yapacağım; notlar yalnızca ipucu.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

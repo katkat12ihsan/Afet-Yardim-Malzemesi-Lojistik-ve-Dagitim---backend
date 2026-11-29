@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Afet Lojistik - Final Savunma</title>
+<!--
+  Final savunma sunumu (Hafta 15). 16:9, 1280x720 sayfalar.
+  PDF'e çevirmek için (backend klasöründe):
+    msedge --headless=new --no-pdf-header-footer --print-to-pdf=docs\sunum\Savunma-Sunumu.pdf docs\sunum\Savunma-Sunumu.html
+  Sunarken PDF'i tam ekran açın (Edge/Acrobat: F11 ya da Ctrl+L). Konuşma notları: docs/sunum/Konusma-Notlari.md
+  Ekran görüntüleri: ../ekran-goruntuleri/final-*.png (savunma demosunun GUI provasından).
+-->
+<style>
+  :root {
+    --kirmizi: #b71c1c; --koyu: #1f2a30; --gece: #263238; --gri: #5f6b70; --acik: #f3f5f6;
+    --cizgi: #d9dee0; --yesil: #2e7d32; --turuncu: #e65100; --mavi: #1565c0;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #888; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--koyu); }
+  .slayt { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff;
+           page-break-after: always; break-after: page; padding: 56px 64px 48px; margin: 0 auto 24px; }
+  .slayt:last-child { page-break-after: auto; break-after: auto; }
+  @media print { html, body { background: #fff; } .slayt { margin: 0; } }
+  .koyu { background: var(--gece); color: #fff; }
+  h1 { font-size: 40px; margin: 0 0 8px; font-weight: 700; letter-spacing: -0.3px; }
+  h2 { font-size: 22px; margin: 0 0 10px; font-weight: 700; }
+  p, li { font-size: 19px; line-height: 1.45; }
+  .alt { font-size: 21px; color: var(--gri); margin: 0 0 28px; max-width: 1080px; }
+  .koyu .alt { color: #cfd8dc; }
+  .no { position: absolute; right: 40px; bottom: 26px; font-size: 13px; color: #9aa5a9; }
+  .koyu .no { color: #78909c; }
+  .izgara { display: grid; gap: 22px; }
+  .k2 { grid-template-columns: 1fr 1fr; } .k3 { grid-template-columns: repeat(3, 1fr); } .k4 { grid-template-columns: repeat(4, 1fr); }
+  .kart { background: var(--acik); border-radius: 14px; padding: 22px 24px; }
+  .kart h2 { font-size: 22px; } .kart p { margin: 0; font-size: 18.5px; line-height: 1.5; color: #37474f; }
+  .rozet { display: inline-flex; width: 44px; height: 44px; border-radius: 50%; background: var(--kirmizi); color: #fff;
+           align-items: center; justify-content: center; font-weight: 700; font-size: 20px; margin-bottom: 12px; }
+  .buyuk { font-size: 64px; font-weight: 800; color: var(--kirmizi); line-height: 1; }
+  .buyuk small { font-size: 26px; font-weight: 700; }
+  .etiket { font-size: 16px; color: var(--gri); margin-top: 8px; }
+  .resim { border-radius: 12px; box-shadow: 0 6px 22px rgba(0,0,0,.18); display: block; }
+  .yan { display: grid; grid-template-columns: 640px 1fr; gap: 36px; align-items: start; }
+  ul.temiz { list-style: none; padding: 0; margin: 0; }
+  ul.temiz li { padding: 9px 0 9px 30px; position: relative; font-size: 18px; border-bottom: 1px solid var(--cizgi); }
+  ul.temiz li:last-child { border-bottom: 0; }
+  ul.temiz li::before { content: ""; position: absolute; left: 4px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--kirmizi); }
+  .akis { display: flex; align-items: stretch; gap: 10px; margin-top: 6px; }
+  .adim { flex: 1; background: var(--acik); border-radius: 14px; padding: 26px 14px; text-align: center; position: relative; }
+  .adim b { display: block; font-size: 18px; margin: 8px 0 6px; } .adim span { font-size: 14px; color: var(--gri); display: block; line-height: 1.35; }
+  .adim .h { font-size: 12px; font-weight: 700; color: #fff; background: var(--gece); border-radius: 10px; padding: 2px 8px; }
+  .ok { align-self: center; color: var(--kirmizi); font-size: 26px; font-weight: 700; }
+  .katman { display: grid; grid-template-columns: 210px 1fr 300px; gap: 0; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  .katman div { padding: 14px 18px; font-size: 17px; }
+  .katman .ad { background: var(--gece); color: #fff; font-weight: 700; }
+  .katman .ne { background: var(--acik); } .katman .yok { background: #fbe9e7; color: #8e2a1f; font-size: 15px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th { text-align: left; background: var(--gece); color: #fff; padding: 9px 12px; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--cizgi); vertical-align: top; }
+  .art { color: var(--yesil); font-weight: 700; } .eks { color: var(--kirmizi); font-weight: 700; }
+  .vurgu { color: var(--kirmizi); font-weight: 700; }
+  .kucuk { font-size: 14px; color: var(--gri); }
+  .baslik-slayt { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  .baslik-slayt h1 { font-size: 54px; line-height: 1.1; max-width: 1000px; }
+  .surum { display: inline-block; background: var(--kirmizi); color: #fff; border-radius: 22px; padding: 6px 18px; font-size: 18px; font-weight: 700; margin-bottom: 26px; }
+  .demo li { font-size: 22px; padding: 10px 0; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slayt koyu">
+  <div class="baslik-slayt">
+    <div><span class="surum">Final sürüm v1.0.0</span></div>
+    <h1>Afet Yardım Malzemesi Lojistik ve Dağıtım</h1>
+    <p class="alt" style="margin-top:14px">Bağıştan teslime: neyin nerede olduğunu, nereye gideceğini ve ulaşıp ulaşmadığını izleyen masaüstü uygulaması</p>
+    <p style="font-size:20px;margin:0">İhsan Katkat · 251161036</p>
+    <p class="kucuk" style="color:#90a4ae;margin:4px 0 0">Bilgisayar Uygulamaları I · Proje P16 · Bingöl Üniversitesi, Bilgisayar Programcılığı</p>
+  </div>
+  <div class="no">1</div>
+</section>
+
+<!-- 2 -->
+<section class="slayt">
+  <h1>Problem: afette üç soru</h1>
+  <p class="alt">Bağışlar farklı depolara gelir; çadır kent, okul, mahalle merkezi farklı öncelikte farklı malzeme ister.</p>
+  <div class="izgara k3">
+    <div class="kart"><div class="rozet">1</div><h2>Ne nerede?</h2><p>Hangi depoda ne kadar battaniye, su, hijyen kiti var? Hangisi bitmek üzere, hangisinin son kullanma tarihi yaklaşıyor?</p></div>
+    <div class="kart"><div class="rozet">2</div><h2>Ne nereye gitmeli?</h2><p>Hangi talep önce? Hangi depodan, ne kadar? Yol ne kadar sürer? Aynı stok iki yere söz verilmesin.</p></div>
+    <div class="kart"><div class="rozet">3</div><h2>Ulaştı mı?</h2><p>Kim teslim aldı, ne kadarı sağlam? Bağışçı "bağışım nereye ulaştı?" sorusuna cevap alabilmeli.</p></div>
+  </div>
+  <p style="margin-top:30px;font-size:19px">Kısıt: afet bölgesinde internet olmayabilir. <span class="vurgu">Uygulama internetsiz çalışmalı</span>; harita ve yapay zekâ yalnızca yardımcı.</p>
+  <div class="no">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slayt">
+  <h1>Çözüm: tek akış, yedi modül</h1>
+  <p class="alt">Her modül bir öncekinin verisini servis üzerinden kullanır; hiçbir modül başkasının tablosuna doğrudan yazmaz.</p>
+  <div class="akis">
+    <div class="adim"><span class="h">H7</span><b>Bağış</b><span>kalem, son kullanma, takip kodu</span></div><div class="ok">›</div>
+    <div class="adim"><span class="h">H6</span><b>Envanter</b><span>stok = hareketlerin toplamı</span></div><div class="ok">›</div>
+    <div class="adim"><span class="h">H10</span><b>Öncelik</b><span>yapay zekâ ya da kural</span></div><div class="ok">›</div>
+    <div class="adim"><span class="h">H7</span><b>Eşleştirme</b><span>en yakın depo, rezerve</span></div><div class="ok">›</div>
+    <div class="adim"><span class="h">H9</span><b>Rota</b><span>mesafe, süre, tahmin</span></div><div class="ok">›</div>
+    <div class="adim"><span class="h">H11</span><b>Teslim</b><span>sağlam / hasarlı / eksik</span></div><div class="ok">›</div>
+    <div class="adim"><span class="h">H12</span><b>Rapor</b><span>karşılanma, israf, bildirim</span></div>
+  </div>
+  <div class="izgara k2" style="margin-top:34px">
+    <div class="kart"><h2>Her şeyin önünde: kimlik ve yetki (H5)</h2><p>Her servis çağrısı oturum token'ını ve rolü denetler. Menüdeki kilit yalnızca kolaylık; karar backend'de.</p></div>
+    <div class="kart"><h2>Her şeyin altında: SQLite + migration (H4)</h2><p>22 tablo, CHECK/FK kısıtları; şema yalnızca migration dosyalarıyla (001–010) değişir, veri korunur.</p></div>
+  </div>
+  <div class="no">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slayt">
+  <h1>Mimari: katmanlar ve iki depo</h1>
+  <p class="alt">Arayüz değişse de iş kuralları ve testler aynı kalır. Frontend, backend'i etiketli sürümden kurar.</p>
+  <div class="katman"><div class="ad">Sunum</div><div class="ne">Tkinter pencereleri, tablolar, Canvas grafikleri (frontend deposu)</div><div class="yok">SQL yazmaz, kural uygulamaz</div></div>
+  <div class="katman"><div class="ad">İş (servisler)</div><div class="ne">10 servis: doğrulama, iş kuralları, yetki, hesaplar</div><div class="yok">Arayüze bağımlı değil</div></div>
+  <div class="katman"><div class="ad">Entegrasyon</div><div class="ne">OpenRouteService (rota), Claude (öncelik); hatalar tek türe çevrilir</div><div class="yok">İş kararı vermez</div></div>
+  <div class="katman"><div class="ad">Veri erişim</div><div class="ne">SQLite bağlantısı, migration, repository (CRUD)</div><div class="yok">İş kararı vermez</div></div>
+  <div class="katman"><div class="ad">Varlık</div><div class="ne">Tabloların dataclass karşılıkları, enum'lar</div><div class="yok">Başka katmana bağımlı değil</div></div>
+  <p style="margin-top:18px;font-size:18px">Neden masaüstü + SQLite? <span class="art">İnternetsiz, tek tıkla kurulum, sunucu yok.</span> Bedeli: <span class="eks">tek bilgisayar</span> (ölçeklendirme: slayt 13).</p>
+  <div class="no">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slayt">
+  <h1>Üç rol, üç bakış</h1>
+  <p class="alt">Rol bazlı erişim: herkes yalnızca işine gereken modülü görür; Depo görevlisi yalnızca kendi deposunu.</p>
+  <div class="izgara k3">
+    <div class="kart"><div class="rozet">Y</div><h2>Yönetici</h2><p>Tüm modüller + Kullanıcılar: rol düzenleme, parola sıfırlama (geçici parola), malzeme/kategori tanımları.</p></div>
+    <div class="kart"><div class="rozet">K</div><h2>Kurum koordinatörü</h2><p>İhtiyaç talepleri, yapay zekâ önceliği, eşleştirme ve dağıtım planı, rota, teslim onayı, rapor.</p></div>
+    <div class="kart"><div class="rozet">D</div><h2>Depo görevlisi</h2><p>Kendi deposunun envanteri, bağış girişi, sevkiyat takibi. Başka deponun stoğuna dokunamaz.</p></div>
+  </div>
+  <div class="izgara k3" style="margin-top:26px">
+    <div><div class="buyuk">600<small> bin</small></div><div class="etiket">PBKDF2 turu, kullanıcıya özel tuz</div></div>
+    <div><div class="buyuk">5</div><div class="etiket">hatalı denemede 5 dakika kilit</div></div>
+    <div><div class="buyuk">8<small> saat</small></div><div class="etiket">oturum süresi (bir vardiya)</div></div>
+  </div>
+  <div class="no">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slayt">
+  <h1>Veriyi koruyan kurallar</h1>
+  <p class="alt">Kurallar kodlu ve testli; her biri bir afet senaryosundaki gerçek bir hatayı önler.</p>
+  <table>
+    <tr><th style="width:130px">Kurallar</th><th>Örnek</th><th style="width:360px">Neden</th></tr>
+    <tr><td><b>K1–K9</b> envanter</td><td>Stok eksiye düşmez; planlı dağıtıma ayrılan (rezerve) stok çıkarılamaz</td><td>Aynı malzeme iki yere söz verilmesin</td></tr>
+    <tr><td><b>B1–B8</b> bağış</td><td>Süresi geçmiş ürün kabul edilmez; gıdada son kullanma zorunlu; hepsi ya da hiçbiri</td><td>Yarım kayıt ve israf olmasın</td></tr>
+    <tr><td><b>E1–E9</b> eşleştirme</td><td>Talepten fazla gönderilmez; en yakın depo önce; durum geçişleri sabit</td><td>Fazla gönderim başka noktayı aç bırakır</td></tr>
+    <tr><td><b>T1–T6</b> teslim</td><td>Teslim yalnızca onayla; sağlam + hasarlı ≤ gönderilen; tek, değiştirilemez onay</td><td>"Ulaştı" bilgisi güvenilir olsun</td></tr>
+    <tr><td><b>D1–D6</b> yapay zekâ</td><td>Uydurma talep, eksik/çift sıra, tutarsız puan reddedilir</td><td>Yapay zekâ çıktısı doğrulanmadan kullanılmaz</td></tr>
+  </table>
+  <p style="margin-top:18px;font-size:18px"><span class="vurgu">Stok = hareketlerin toplamı</span>: stok değiştiren her işlem stok satırını ve hareket kaydını tek transaction'da yazar.</p>
+  <div class="no">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slayt">
+  <h1>Yapay zekâ: öneri verir, karar insanda</h1>
+  <div class="yan" style="margin-top:22px">
+    <img class="resim" src="../ekran-goruntuleri/final-06-oneri.png" width="640" alt="Yapay zekâ önerisi sayfası: kural tabanlı öncelik sırası">
+    <ul class="temiz">
+      <li>Açık talepler, nokta önceliği, bekleme, nüfus, stok ve mesafe Claude'a gider; <b>kişisel veri gitmez</b></li>
+      <li>Çıktı JSON şemasında; kod <b>D1–D6</b> ile denetler</li>
+      <li>Anahtar yoksa, servis hata verirse ya da çıktı geçmezse: <b>kural tabanlı sıra</b> ve nedeni ekranda</li>
+      <li>Her istek kayıtlı (şeffaflık sekmesi)</li>
+      <li>Dağıtımı planlayan her zaman insan</li>
+    </ul>
+  </div>
+  <div class="no">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slayt">
+  <h1>Takip: "bağışım nereye ulaştı?"</h1>
+  <div class="yan" style="margin-top:22px">
+    <img class="resim" src="../ekran-goruntuleri/final-10-bagis-izi.png" width="640" alt="Bağış izi: BG-00007, 40 paket, hasarlı, sağlam 35">
+    <div>
+      <div class="buyuk">35<small> / 40</small></div>
+      <div class="etiket" style="margin-bottom:22px">BG-00007'nin hijyen kitlerinden Kiğı'ya <b>sağlam ulaşan</b></div>
+      <ul class="temiz">
+        <li>Her stok hareketi kaynağını taşır: bağış ya da dağıtım</li>
+        <li>Teslim onayı: kim aldı, kalem kalem sağlam/hasarlı</li>
+        <li>Eksik gelen miktar talebe geri döner (kalan 5)</li>
+        <li>Dağılım FIFO tahmini; ekranda yazılı</li>
+      </ul>
+    </div>
+  </div>
+  <div class="no">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slayt">
+  <h1>Rapor: dağıtım işe yaradı mı?</h1>
+  <div class="yan" style="margin-top:22px">
+    <img class="resim" src="../ekran-goruntuleri/final-11-rapor.png" width="640" alt="Şeffaflık raporu: özet kartları ve grafikler">
+    <div>
+      <div class="buyuk">%21,9 <span style="color:#9aa5a9">→</span> %32,4</div>
+      <div class="etiket" style="margin-bottom:22px">ortalama karşılanma, demodaki teslimden sonra</div>
+      <ul class="temiz">
+        <li>Talep bazında ortalama: <b>adet ve koli toplanamaz</b></li>
+        <li>Yolda olan karşılanmış sayılmaz</li>
+        <li>İsraf: son kullanma riski, atıl stok, kayıp</li>
+        <li>Bildirimler saklanmaz, hesaplanır</li>
+      </ul>
+    </div>
+  </div>
+  <div class="no">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slayt">
+  <h1>Test ve hata ayıklama</h1>
+  <p class="alt">Testler yalnızca mutlu yolu değil, kötü girdiyi ve sorunlu teslimi de deniyor; demo da bir test.</p>
+  <div class="izgara k4">
+    <div><div class="buyuk">245</div><div class="etiket">backend testi (birim, sınır, uçtan uca, belge)</div></div>
+    <div><div class="buyuk">15</div><div class="etiket">arayüz testi (gerçek pencereler)</div></div>
+    <div><div class="buyuk">%96</div><div class="etiket">dal kapsamı (tüm paket %93)</div></div>
+    <div><div class="buyuk">15</div><div class="etiket">düzeltilip kayda geçen hata</div></div>
+  </div>
+  <table style="margin-top:28px">
+    <tr><th style="width:110px">Hata</th><th>Ne oldu</th><th style="width:320px">Nasıl bulundu</th></tr>
+    <tr><td>H13-1</td><td>Miktara <b>nan</b> yazınca çökme: NaN her karşılaştırmada False, tüm denetimlerden geçti</td><td>Sınır testleri</td></tr>
+    <tr><td>H13-3</td><td>Bağış izi hasarlı teslimde 40 "ulaştı" diyordu, sağlam 35'ti</td><td>Sorunlu teslim uçtan uca testi</td></tr>
+    <tr><td>H14-3</td><td><b>main.py</b> derlenmiyordu; hiçbir test onu açmıyordu</td><td>GitHub'dan temiz kurulum denemesi</td></tr>
+  </table>
+  <div class="no">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slayt">
+  <h1>Kullanıma hazır: kurulum ve dağıtım</h1>
+  <div class="izgara k3" style="margin-top:20px">
+    <div class="kart"><div class="rozet">1</div><h2>Exe</h2><p>Çift tıkla aç, Python gerekmez. <b>--demo</b> temiz demo verisi, <b>--kontrol</b> tanılama. Depodaki betikle etiketten derlenir.</p></div>
+    <div class="kart"><div class="rozet">2</div><h2>Kaynaktan</h2><p>Depoyu klonla, <b>baslat.bat</b>: sanal ortam, backend GitHub'daki etiketten, örnek veri. GitHub'dan sıfırdan denendi.</p></div>
+    <div class="kart"><div class="rozet">3</div><h2>Ayarlar</h2><p>API anahtarları ortam değişkeninde ya da depo dışındaki .env'de. <b>Depoda anahtar yok</b>; test tarıyor.</p></div>
+  </div>
+  <div class="izgara k2" style="margin-top:26px">
+    <div class="kart"><h2>Belgeler</h2><p>Teknik dokümantasyon (giriş noktası), Servis API (koddan üretilir, testli), test raporu, hata kaydı, haftalık raporlar, sözlü hazırlıklar.</p></div>
+    <div class="kart"><h2>Kullanılabilirlik</h2><p>Türkçe karakter gerektirmeyen arama, Enter/Esc, anlaşılır hata mesajı, renk + yazı, grafiklerin tablo karşılığı.</p></div>
+  </div>
+  <div class="no">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slayt koyu">
+  <h1>Canlı demo (≈ 10 dakika)</h1>
+  <p class="alt">Kiğı Okul Toplanma Alanı 100 paket hijyen kiti istiyor; depolarda 90 paket var.</p>
+  <div class="izgara k2">
+    <ol class="demo" style="margin:0;padding-left:24px">
+      <li>Yanlış parola, genel mesaj</li>
+      <li>Yönetici: panel, 7 bekleyen talep, 5 bildirim</li>
+      <li>Depo: "hijyen" araması, menüde kilitli modüller</li>
+      <li>Bağış: 40 paket → <b>BG-00007</b></li>
+      <li>Yapay zekâ önerisi (kural tabanlı)</li>
+      <li>Eşleştirme: Bingöl 40 + Genç 60</li>
+    </ol>
+    <ol class="demo" start="7" style="margin:0;padding-left:24px">
+      <li>Rota: 63,6 km tahmin ve nedeni, yola çıkış</li>
+      <li>Teslim: 35 sağlam + 3 hasarlı, kalan 5</li>
+      <li>Bağış izi: sağlam ulaşan 35</li>
+      <li>Rapor: %21,9 → %32,4</li>
+      <li>Testler, GitHub v1.0.0, exe --kontrol</li>
+    </ol>
+  </div>
+  <p class="kucuk" style="color:#90a4ae;margin-top:30px">Her sayı tests/test_final_senaryo.py ile denetleniyor · yedek: docs/ekran-goruntuleri/final-01 … final-11</p>
+  <div class="no">12</div>
+</section>
+
+<!-- 13 -->
+<section class="slayt">
+  <h1>Değerlendirme</h1>
+  <div class="izgara k3" style="margin-top:20px">
+    <div class="kart"><h2 class="art">İyi giden</h2><p>Stok hiç tutarsızlaşmadı (tek transaction). Dış servis düşse de uygulama çalışıyor. Yapay zekâ çıktısı doğrulanıyor. Her hata kayıtlı ve testli.</p></div>
+    <div class="kart"><h2 class="eks">Eksik / kısıt</h2><p>Tek bilgisayar (SQLite). Canlı harita ve yapay zekâ gerçek anahtarla denenmedi. Exe imzasız. Yazı boyutu sabit.</p></div>
+    <div class="kart"><h2>Yeniden yapsam</h2><p>Sınır testlerini ilk günden yazardım. Belgeleri baştan koddan üretirdim. Sürümü tek yerde tutardım.</p></div>
+  </div>
+  <div class="kart" style="margin-top:24px"><h2>Ölçeklendirme</h2><p>Servis katmanı aynı kalır: SQLite → PostgreSQL, servisler bir web API arkasına, Tkinter yerine web/mobil arayüz. Yetki zaten backend'de olduğu için güvenlik modeli değişmez. Eşleştirme bölge bazında, mesafeler önbellekte.</p></div>
+  <div class="no">13</div>
+</section>
+
+<!-- 14 -->
+<section class="slayt koyu">
+  <div class="baslik-slayt">
+    <h1>Teşekkürler · Sorular</h1>
+    <p class="alt" style="margin-top:12px">Kod, belgeler ve haftalık raporlar GitHub'da; final sürüm etiketi <b style="color:#fff">v1.0.0</b></p>
+    <p style="font-size:18px;margin:4px 0">github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---backend</p>
+    <p style="font-size:18px;margin:4px 0">github.com/katkat12ihsan/Afet-Yardim-Malzemesi-Lojistik-ve-Dagitim---frontend</p>
+    <p class="kucuk" style="color:#90a4ae;margin-top:26px">Başlangıç noktası: docs/Teknik-Dokumantasyon.md · Yapay zekâ kullanımı: docs/ai-kullanim-gunlugu.md (33 kayıt)</p>
+  </div>
+  <div class="no">14</div>
+</section>
+
+</body>
+</html>

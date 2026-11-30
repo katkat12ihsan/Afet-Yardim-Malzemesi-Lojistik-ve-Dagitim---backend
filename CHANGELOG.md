@@ -9,6 +9,14 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [1.0.1] — 30.11.2026 · Final sonrası yama: testler ve belge (etiket: `v1.0.1`)
+
+Uygulama kodu değişmedi; frontend `v1.0.0` ve masaüstü exe aynı kalır.
+
+### Eklenenler
+- `tests/test_sinir_durumlari.py` → `OnerilenTestler`: Test-Raporu §6'da önerilen üç test (sayım rezervenin altına, kısmi teslimde kalan talebe döner, son kullanma geçince bildirim yeniden okunmamış). Toplam 248 test.
+- `docs/Teknik-Dokumantasyon.md` §4.1 "Modüller sade dille": her modül için ne yapar, en önemli kuralı neden var, koda nereden bakılır.
+
 ## [1.0.0] — 29.11.2026 · Hafta 15 · FİNAL SÜRÜM (etiket: `v1.0.0`)
 
 Tüm modüller entegre ve uçtan uca doğrulandı. Başlangıç noktası: [docs/Teknik-Dokumantasyon.md](docs/Teknik-Dokumantasyon.md) · savunma: [docs/Savunma-Demo-Senaryosu.md](docs/Savunma-Demo-Senaryosu.md), [docs/sunum/](docs/sunum/Konusma-Notlari.md).

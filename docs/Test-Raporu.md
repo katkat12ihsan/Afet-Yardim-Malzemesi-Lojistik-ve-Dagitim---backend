@@ -1,5 +1,7 @@
 # Test Sonuç Raporu (Hafta 13)
 
+> **`v1.0.1`:** §6'daki üç önerilen test eklendi → backend **248** test.
+>
 > **Final (`v1.0.0`) güncellemesi:** backend **245** test (Hafta 14: belge ve ayar testleri 11, arama 7; Hafta 15: final senaryo 1, sürüm tutarlılığı 1), frontend **15** arayüz testi; hepsi geçiyor. Kapsam ölçümü Hafta 13'teki gibidir (%96 / %93). Hafta 14–15'te bulunan hatalar: [Hata-Kaydi.md](Hata-Kaydi.md) (H14-1…H15-2).
 
 **Sürüm:** `v0.11.0` · **Tarih:** 29.11.2026 · **Ortam:** Windows 11, Python 3.12, SQLite (bellek içi test veritabanı)
@@ -88,12 +90,14 @@ Her düzeltmenin testi **regresyon testi** olarak kalıcı: hata geri gelirse te
 
 Ekran görüntüleri: [bağış izinde sağlam ulaşan (H13-3)](ekran-goruntuleri/hafta-13-bagis-izi-saglam.png) · ["nan" girişi (H13-1)](ekran-goruntuleri/hafta-13-envanter-nan.png).
 
-## 6. Kendi yazacağım testler (öğrenci bölümü)
+## 6. Önerilen üç test (v1.0.1'de eklendi)
 
-Ders planı "birkaç anlamlı testi kendisi yazmak" istiyor. Aşağıdakileri kendim yazıp `tests/test_sinir_durumlari.py` sonuna ekleyeceğim; her biri için beklenen sonucu önce kâğıtta hesaplayacağım:
-1. **Sayım rezervenin altına:** 50 koli stok, 30 koli planlı dağıtım; sayımda 20 bulunursa sayım kabul edilmeli, dağıtım yola çıkarken "yetersiz stok" vermeli, stok değişmemeli (bkz. Bilinen B-1).
-2. **Talep kısmen teslim, kalan yeniden eşleşir:** 60 talep, 40 gönder, 35 sağlam → talebin kalanı 25 olmalı ve ikinci eşleştirmede 25'ten fazlası reddedilmeli.
-3. **Bildirim seviyesi değişince yeniden okunmamış:** SKT 20 gün kala okundu işaretle, saati 21 gün ileri al → aynı parti "geçti" olarak yeniden okunmamış görünmeli.
+Ders planı "birkaç anlamlı testi kendisi yazmak" istiyor. Aşağıdaki üç senaryo `tests/test_sinir_durumlari.py` → `OnerilenTestler` sınıfında; beklenen değerler önce elle hesaplandı ve her testin açıklamasında yazılı. Testler Claude ile yazıldı (AI günlüğü Kayıt 34); sözlü sınavda her birini satır satır anlatabilmek için okuyup çalıştırdım:
+1. **Sayım rezervenin altına** (`test_sayim_rezervenin_altina_inebilir_ama_dagitim_yola_cikamaz`): 50 kg stok, 30 kg planlı dağıtım; sayımda 20 bulunursa sayım kabul edilir, dağıtım yola çıkarken "Yetersiz stok" verir, stok 20 ve dağıtım "Planlandı" kalır (Bilinen B-1).
+2. **Kısmi teslimde kalan talebe döner** (`test_kismi_teslimde_kalan_talebe_doner_ve_fazlasi_eslestirilemez`): 60 talep, 40 gönder, 35 sağlam → karşılanan 35, kalan 25; ikinci eşleştirmede 26 reddedilir, 25 kabul edilir ve talep kapanır.
+3. **Son kullanma geçince bildirim yeniden okunmamış** (`test_son_kullanma_gecince_okunmus_bildirim_yeniden_okunmamis_olur`): son kullanması 20 gün sonra olan parti okundu işaretlenir; saat 21 gün ileri alınınca aynı parti "1 gün önce geçti" (Kritik) olarak yeni anahtarla, okunmamış görünür.
+
+Üçü de ilk çalıştırmada geçti: kodda hata bulmadılar, var olan davranışı (B-1, eksik teslimin talebe dönmesi, seviyeli bildirim anahtarı) kalıcı olarak güvenceye aldılar.
 
 ## 7. Bilinen hatalar / kısıtlar (düzeltilmedi, kayıtlı)
 

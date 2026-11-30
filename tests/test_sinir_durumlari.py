@@ -331,5 +331,72 @@ class KismiTeslimSenaryosu(SinirTesti):
         self.assertTrue(self.stok_hareketle_tutarli())
 
 
+# ============================== Test-Raporu §6: önerilen üç test (Claude ile yazıldı, AI günlüğü Kayıt 34)
+class OnerilenTestler(SinirTesti):
+    """Test-Raporu §6'da önerilen üç senaryo. Beklenen değerler önce elle hesaplandı (her testin notunda)."""
+
+    def test_sayim_rezervenin_altina_inebilir_ama_dagitim_yola_cikamaz(self):
+        """Bilinen B-1: 50 kg stok, 30 kg planlı dağıtım (rezerve); sayımda 20 kg bulunur.
+
+        Beklenen: sayım kabul edilir (fiziksel gerçek), dağıtım yola çıkarken "Yetersiz stok" verir
+        ve hiçbir şey değişmez: stok 20, dağıtım hâlâ "Planlandı".
+        """
+        self.env.stok_girisi(self.depocu, self.depocu_depo, self.un, 50)
+        t = self.esl.talep_ekle(self.kurum, self.nokta["Yayladere"], self.un, 30)
+        [d] = self.esl.eslestir(self.kurum, t.id, [(self.depocu_depo, 30)])
+        with self.assertRaises(DogrulamaHatasi):                         # K9: serbest 20, 25 çıkamaz
+            self.env.stok_cikisi(self.depocu, self.depocu_depo, self.un, 25)
+        self.env.sayim_duzeltmesi(self.depocu, self.depocu_depo, self.un, 20, "Sayımda 30 kg eksik çıktı")
+        with self.assertRaises(DogrulamaHatasi) as h:
+            self.esl.dagitim_durumu_degistir(self.kurum, d.id, DagitimDurumu.YOLDA)
+        self.assertIn("Yetersiz stok", str(h.exception))
+        self.assertEqual(StokRepository(self.db).getir(self.depocu_depo, self.un).miktar, 20)
+        self.assertEqual(next(x for x in self.esl.dagitim_listesi(self.kurum) if x["id"] == d.id)["durum"], "Planlandı")
+        self.assertTrue(self.stok_hareketle_tutarli())
+
+    def test_kismi_teslimde_kalan_talebe_doner_ve_fazlasi_eslestirilemez(self):
+        """60 kg talep, 40 kg gönderilir, 35 kg sağlam teslim edilir (5 kg eksik).
+
+        Beklenen: karşılanan = sağlam teslim = 35, kalan = 60 - 35 = 25; ikinci eşleştirmede
+        26 kg reddedilir (E2: fazla gönderim), 25 kg kabul edilir ve talep kapanır.
+        """
+        takip = TakipServisi(self.db, self.kimlik, self.esl)
+        self.env.stok_girisi(self.depocu, self.depocu_depo, self.un, 100)
+        t = self.esl.talep_ekle(self.kurum, self.nokta["Yayladere"], self.un, 60)
+        [d] = self.esl.eslestir(self.kurum, t.id, [(self.depocu_depo, 40)])
+        self.esl.dagitim_durumu_degistir(self.kurum, d.id, DagitimDurumu.YOLDA)
+        [k] = takip.teslim_formu(self.kurum, d.id).kalemler
+        takip.teslim_onayla(self.kurum, d.id, "Muhtar", {k.dagitim_kalemi_id: (35, 0)}, "5 kg eksik geldi")
+        talep = next(x for x in self.esl.talepler(self.kurum) if x.id == t.id)
+        self.assertEqual((talep.karsilanan, talep.kalan), (35, 25))
+        with self.assertRaises(DogrulamaHatasi):
+            self.esl.eslestir(self.kurum, t.id, [(self.depocu_depo, 26)])
+        self.esl.eslestir(self.kurum, t.id, [(self.depocu_depo, 25)])
+        talep = next(x for x in self.esl.talepler(self.kurum, sadece_acik=False) if x.id == t.id)
+        self.assertEqual(talep.kalan, 0)
+
+    def test_son_kullanma_gecince_okunmus_bildirim_yeniden_okunmamis_olur(self):
+        """Konserve bağışı, son kullanma 20 gün sonra. Depo görevlisi bildirimi okundu işaretler.
+
+        Beklenen: 21 gün sonra aynı parti "geçti" (Kritik) olur; bildirim anahtarı seviyeyi
+        içerdiği için yeni bir bildirimdir ve yeniden okunmamış görünür.
+        """
+        simdi = datetime.now()
+        skt = (simdi + timedelta(days=20)).date()
+        b = self.bagis.bagis_kaydet(self.depocu, self.depocu_depo, [KalemGirdisi(self.m["Konserve"], 10, skt)],
+                                    yeni_bagisci={"ad": "Son Kullanma Testi", "tur": "Bireysel"})
+        bugun = BildirimServisi(self.db, self.kimlik, saat=lambda: simdi)
+        [uyari] = [x for x in bugun.bildirimler(self.depocu) if x.anahtar.startswith(f"skt:{b.id}:")]
+        self.assertIn("20 gün var", uyari.mesaj)
+        self.assertEqual(bugun.okundu_isaretle(self.depocu, [uyari.anahtar]), 1)
+        self.assertTrue(next(x for x in bugun.bildirimler(self.depocu) if x.anahtar == uyari.anahtar).okundu)
+
+        ileride = BildirimServisi(self.db, self.kimlik, saat=lambda: simdi + timedelta(days=21))
+        [kritik] = [x for x in ileride.bildirimler(self.depocu) if x.anahtar.startswith(f"skt:{b.id}:")]
+        self.assertNotEqual(kritik.anahtar, uyari.anahtar)               # seviye değişti: yeni anahtar
+        self.assertIn("1 gün önce geçti", kritik.mesaj)
+        self.assertFalse(kritik.okundu)                                  # yeniden dikkat çekiyor
+
+
 if __name__ == "__main__":
     unittest.main()

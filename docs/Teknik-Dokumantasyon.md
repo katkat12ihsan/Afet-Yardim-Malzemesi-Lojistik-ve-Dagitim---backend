@@ -72,7 +72,29 @@ Okuma sırası: **ortam değişkeni → `C:\Users\<kullanıcı>\AfetLojistik\.en
 
 **Bir işlemin yolu (örnek: dağıtımın yola çıkması):** Rota sayfası "Yola Çıkar" → `EslestirmeServisi.dagitim_durumu_degistir(token, id, YOLDA)` → oturum + rol (`modul_erisimi`) → geçiş kuralı (E7: Planlandı → Yolda) → **tek transaction:** her kalem için `EnvanterServisi.stok_hareketi_uygula` (stok eksiye düşmez, hareket `dagitim_id` ile yazılır) + dağıtım durumu → commit. Bir kalemde stok yetmezse hiçbir şey yazılmaz, sayfa hatayı gösterir.
 
-> **Öğrenci notu:** Bu bölümdeki modül açıklamalarını sözlü sınavdan önce kendi cümlelerimle yeniden yazacağım; her modül için "ne yapıyor, hangi kural neden var" sorusuna kodu göstererek cevap verebilmeliyim (bkz. `sozlu-hazirlik/`).
+### 4.1 Modüller sade dille
+
+> Bu bölüm sözlü anlatım için sade cümlelerle yazıldı (Claude ile; AI günlüğü Kayıt 34). Her modül üç soruya cevap verir: **ne yapar**, **en önemli kuralı neden var**, **koda nereden bakılır**. Sınavda bunları ezberden değil kodu açıp göstererek anlatacağım.
+
+**Veritabanı (Hafta 4).** Bütün bilgi tek bir SQLite dosyasında durur. Tablonun yapısı elle değil, sıra numaralı migration dosyalarıyla değişir; uygulama açılırken eksik olanları sırayla uygular. Böylece eski bir veritabanı da yeni sürümde açılır ve veri kaybolmaz. Kısıtlar (örneğin stok eksi olamaz) veritabanının içinde de yazılı: kodda bir hata olsa bile veritabanı yanlış kaydı reddeder. *Kod:* `data/database.py` → `migrasyonlari_uygula`, `data/migrations/`.
+
+**Kimlik ve yetki (Hafta 5).** Kullanıcı giriş yapınca bir oturum anahtarı (token) alır. Sonraki her işlemde servis önce bu anahtara bakar: oturum geçerli mi, bu rol bu sayfaya girebilir mi? Parola düz saklanmaz, geri çevrilemeyen bir özeti saklanır; beş yanlış denemede hesap beş dakika kilitlenir. Yetkiyi arayüzde değil servisin içinde denetliyorum; çünkü arayüzdeki bir kilit atlatılabilir, servis atlatılamaz. *Kod:* `services/kimlik_servisi.py` → `giris_yap`, `modul_erisimi`; `services/yetki.py`.
+
+**Envanter (Hafta 6).** Hangi depoda hangi malzemeden ne kadar olduğunu tutar. Stok sayısını doğrudan değiştirmem: her giriş, çıkış ya da sayım bir "hareket" olarak yazılır ve stok her zaman hareketlerin toplamına eşittir. Stok ile hareket aynı anda yazılır; biri yazılıp diğeri yazılamazsa ikisi de geri alınır. Planlanmış bir dağıtıma ayrılmış (rezerve) miktar elle çıkarılamaz, yoksa o dağıtım yola çıkamazdı. *Kod:* `services/envanter_servisi.py` → `stok_hareketi_uygula`, `stok_cikisi`.
+
+**Bağış (Hafta 7).** Bağışçıyı ve bağışın kalemlerini kaydeder, stoğu artırır. Stoğu kendisi değiştirmez, Envanter'in aynı yolunu kullanır; bu yüzden bağış da hareket geçmişinde görünür ve aynı kurallara uyar. Süresi geçmiş ürün kabul edilmez, gıdada son kullanma tarihi zorunludur; bir kalem hatalıysa bağışın hiçbir kalemi kaydedilmez. *Kod:* `services/bagis_servisi.py` → `bagis_kaydet`.
+
+**Eşleştirme ve dağıtım (Hafta 7).** Bir talep seçilince, o malzemenin uygun stoğu olan depoları talebe en yakından başlayarak sıralar ve kalan miktarı doldurur; yetmezse ne kadarının eksik kalacağını söyler. "Uygun stok" rezerve düşülmüş stoktur; aynı malzeme iki talebe birden söz verilemez. Talepten fazla gönderilemez. Dağıtım önce "Planlandı" olur, stok ancak "Yolda" adımında düşer. *Kod:* `services/eslestirme_servisi.py` → `oneri`, `eslestir`, `dagitim_durumu_degistir`.
+
+**Rota (Hafta 9).** Depodan ihtiyaç noktasına karayolu mesafesini, süresini ve rotasını harita servisinden (OpenRouteService) alır. Servis yoksa, anahtar tanımlı değilse ya da hata verirse uygulama durmaz: kuş uçuşu mesafeyi 1,3 ile çarpıp tahmin gösterir ve nedenini yazar. Aynı rota yedi gün boyunca yeniden sorulmaz (önbellek); dakikada en fazla 30 istek gönderilir. *Kod:* `services/rota_servisi.py` → `dagitim_rotasi`; `entegrasyon/harita_api.py`.
+
+**Yapay zekâ önceliği (Hafta 10).** Açık talepleri hangisinin önce gönderilmesi gerektiğine göre sıralar ve her sıraya bir gerekçe yazar. Claude'a talepleri, nokta önceliğini, bekleme süresini, nüfusu, stoğu ve mesafeyi gönderirim; kişisel veri göndermem. Gelen cevabı olduğu gibi kullanmam: listede olmayan talep, eksik ya da iki kez yazılmış sıra, tutarsız puan varsa cevabı reddeder ve kural tabanlı sırayı gösteririm. Anahtar yoksa da kural tabanlı sıra çalışır. Dağıtımı her zaman insan onaylar; her istek kayıt altındadır. *Kod:* `services/oncelik_servisi.py` → `oneri_uret`, `cikti_dogrula`.
+
+**Takip ve şeffaflık (Hafta 11).** Yola çıkan dağıtım ancak teslim onayıyla kapanır: kim teslim aldı, her kalemden ne kadarı sağlam, ne kadarı hasarlı. Sağlam ve hasarlının toplamı gönderilenden fazla olamaz; onay bir kez verilir ve değiştirilemez. Eksik gelen miktar talebe geri döner. Her stok hareketi hangi bağıştan ya da dağıtımdan geldiğini bildiği için bağışçıya "bağışınızın şu kadarı şu noktaya sağlam ulaştı" diyebiliyorum; aynı malzemenin bağışları depoda karıştığı için bu dağılım ilk giren ilk çıkar (FIFO) varsayımıyla bir tahmindir ve ekranda öyle yazar. *Kod:* `services/takip_servisi.py` → `teslim_onayla`, `bagis_izi`.
+
+**Rapor ve bildirim (Hafta 12).** Rapor, dağıtımın ne kadar işe yaradığını gösterir: her talebin ne kadarının sağlam ulaştığı, bunların ortalaması, teslim süresi, israf (son kullanma tarihi yaklaşan, talebi olmayan ya da hasarlı malzeme). Farklı birimler (adet, koli) toplanamayacağı için genel oranı talep bazında ortalama olarak hesaplıyorum; yolda olan malzeme henüz ulaşmadığı için sayılmaz. Bildirimler (kritik stok, son kullanma, uzun bekleyen talep, uzun süredir yolda olan dağıtım, sorunlu teslim) saklanmaz, her seferinde veriden hesaplanır; durum düzelince kendiliğinden kalkar. *Kod:* `services/rapor_servisi.py` → `ozet`; `services/bildirim_servisi.py` → `bildirimler`.
+
+**Arayüz (frontend).** Pencereler yalnızca servisleri çağırır, veritabanına dokunmaz. Servis bir kural hatası verirse mesaj pencerede gösterilir ve pencere açık kalır; beklenmeyen bir hata olursa uygulama kapanmaz, mesaj gösterir ve ayrıntıyı `hata.log`'a yazar. *Kod:* frontend `frontend/*_sayfasi.py`, `hata_yakalayici.py`.
 
 ## 5. Veri modeli
 

@@ -307,3 +307,13 @@ Her kayıt: tarih · araç · istem (prompt) · alınan çıktı · benim yaptı
 - **Çıktı:** `docs/Savunma-Demo-Senaryosu.md`, `docs/sunum/Savunma-Sunumu.html` → PDF, `docs/sunum/Konusma-Notlari.md`, `docs/sozlu-hazirlik/hafta-15.md`, Teknik dokümantasyon §10–11.
 - **Benim kararım / doğrulamam:** Sunumu PowerPoint yerine HTML → PDF olarak hazırladık: bu bilgisayarda PowerPoint/LibreOffice yok ve her slaydı ekran görüntüsüyle kontrol edebilmek istedim; PDF her bilgisayarda tam ekran açılır. Her slaydı görüntü olarak inceledim, taşma yok. Jüri sorularının cevaplarını kodla karşılaştırdım (D1–D6 tanımları, parola ayarları). Sunumdaki konuşmayı kendi cümlelerimle yapacağım; notlar yalnızca ipucu.
 - **Bu kodu açıklayabiliyor muyum? (E/H):** E
+
+## Final sonrası (v1.0.1)
+
+### Kayıt 34 — Önerilen üç test ve modüllerin sade dille açıklaması
+- **Tarih:** 30.11.2026
+- **Araç:** Claude
+- **İstem:** "Test-Raporu §6'da önerilen üç testi yaz; teknik dokümantasyondaki modül açıklamalarını sözlü anlatıma uygun, sade cümlelerle yeniden yaz (ne yapar, en önemli kuralı neden var, koda nereden bakılır)."
+- **Çıktı:** `tests/test_sinir_durumlari.py` → `OnerilenTestler` (3 test), `docs/Teknik-Dokumantasyon.md` §4.1.
+- **Benim kararım / doğrulamam:** Ders planı bu iki işi öğrencinin kendisinin yapmasını istiyor; bunları yapay zekâ ile yazdığımı burada açıkça kaydediyorum. Beklenen değerleri elle hesapladım (60 − 35 = 25; 20 gün kalan parti 21 gün sonra "1 gün önce geçti"); üç test ilk çalıştırmada geçti, yani kodda hata bulmadı, var olan davranışı güvenceye aldı. Sade açıklamaları kodla karşılaştırdım (kilit 5 deneme / 5 dakika, rota önbelleği 7 gün, dakikada 30 istek). Sözlü sınavda bu açıklamaları kendi sözlerimle, kodu açarak anlatacağım.
+- **Bu kodu açıklayabiliyor muyum? (E/H):** E

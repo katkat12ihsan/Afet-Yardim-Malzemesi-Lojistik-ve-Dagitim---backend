@@ -83,7 +83,7 @@ Eksi işaretine izin var: "−5" için "0'dan büyük olmalı" mesajı, "sayı o
 
 | No | Durum | Açıklama | Neden şimdi düzeltilmedi / plan |
 |---|---|---|---|
-| B-1 | Bilinçli kısıt | Sayım düzeltmesi stoğu rezervenin altına indirebilir (50 stok, 30 rezerve, sayım 20). Sonra dağıtım yola çıkarken "Yetersiz stok: depoda 20 kg var, 30 kg istendi" denir ve hiçbir şey değişmez (doğrulandı). | Sayım fiziksel gerçeği yazar (Hafta 8 kararı); engellemek gerçek eksikliği gizler. Dağıtım iptal edilip yeniden planlanmalı. |
+| B-1 | Bilinçli kısıt (testli, v1.0.1) | Sayım düzeltmesi stoğu rezervenin altına indirebilir (50 stok, 30 rezerve, sayım 20). Sonra dağıtım yola çıkarken "Yetersiz stok: depoda 20 kg var, 30 kg istendi" denir ve hiçbir şey değişmez (doğrulandı). | Sayım fiziksel gerçeği yazar (Hafta 8 kararı); engellemek gerçek eksikliği gizler. Dağıtım iptal edilip yeniden planlanmalı. |
 | B-2 | **Düzeltildi (Hafta 14)** | Envanter araması aksan duyarlıydı: "cadir" yazınca "Çadır" bulunmuyordu; kategori adıyla arama yoktu | `tr_aksansiz` + `arama_eslesir` (her kelime malzeme ya da kategori adında); `tests/test_arama.py` |
 | B-3 | Açık | Harita (OpenRouteService) ve yapay zekâ (Claude) gerçek, geçerli anahtarla denenmedi; yalnızca geçersiz anahtar (403/401) ve zaman aşımı denendi | Anahtarlar kullanıcının `~/AfetLojistik/.env` dosyasına girmesini bekliyor; anahtarsız uygulama kuş uçuşu ve kural tabanlı yedekle çalışıyor |
 | B-4 | Kısıt | SQLite tek bilgisayarda çalışır; aynı veritabanını aynı anda birden çok bilgisayar kullanamaz | Ders kapsamı masaüstü uygulama; çok kullanıcılı sürüm için sunucu veritabanı gerekir |

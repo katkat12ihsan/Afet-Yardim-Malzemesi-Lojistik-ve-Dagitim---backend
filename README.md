@@ -70,7 +70,7 @@ Veritabanı demosu (sorgular + kısıt denemeleri, kalıcı değişiklik yapmaz)
 python -m backend.data.sorgu_ornekleri
 ```
 
-Testler (245 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
+Testler (248 test: birim + uçtan uca entegrasyon + regresyon + harita API + yapay zekâ; internet ve API anahtarı gerekmez):
 
 ```bash
 python -m unittest
@@ -115,7 +115,7 @@ Anahtar yoksa uygulama yine çalışır; mesafeler kuş uçuşu tahmin olarak g�
 ## Klasör yapısı
 
 ```
-pyproject.toml           paket tanımı (pip install), sürüm 1.0.0; bağımlılık: anthropic
+pyproject.toml           paket tanımı (pip install), sürüm 1.0.1; bağımlılık: anthropic
 CHANGELOG.md             sürümler ve değişiklikler
 backend/                 arayüzden bağımsız çekirdek
   config.py              ayarlar (ortam değişkeni > ~/AfetLojistik/.env > varsayılan)
@@ -126,7 +126,7 @@ backend/                 arayüzden bağımsız çekirdek
   data/                  veri erişim katmanı (SQLite)
     migrations/          numaralı şema dosyaları (001 ilk şema, 002 kullanıcı, 003 stok hareketi, 004 rol değişikliği, 005 eşleştirme, 006 parola sıfırlama, 007 rota önbelleği, 008 yapay zekâ kayıtları, 009 takip ve teslim onayı, 010 bildirim okundu)
     repositories/        CRUD sınıfları
-tests/                   birim + entegrasyon testleri (245 test)
+tests/                   birim + entegrasyon testleri (248 test)
 docs/                    ER, mimari, raporlar, formlar, AI günlüğü, ekran görüntüleri
 ```
 

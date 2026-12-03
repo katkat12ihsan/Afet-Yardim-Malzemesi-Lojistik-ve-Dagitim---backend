@@ -9,6 +9,15 @@ Sürüm numaraları [anlamsal sürümleme](https://semver.org/lang/tr/) (MAJOR.M
 Etiketli sürümler GitHub'da *Tags* altında görünür: `git checkout v0.6.0` o sürümün kodunu açar.
 Frontend deposunun kendi değişiklik günlüğü vardır; frontend `requirements.txt` hangi backend sürümünü kullandığını belirtir.
 
+## [1.0.2] — 03.12.2026 · Bağış izi düzeltmesi (etiket: `v1.0.2`)
+
+Kullanıcı bildirdi: gerçek veritabanında Bağış İzi'nde kod yazınca "hiçbir şey çıkmıyor", kutu boşken "'' takip koduyla bağış bulunamadı" uyarısı çıkıyor.
+
+### Düzeltilenler
+- **H15-3** Giriş hareketi olmayan eski bağışlar (Hafta 6 döneminde stok "Açılış" devriyle girilmiş) izlenemiyordu ama ekran nedenini söylemiyordu: kalemler "sağlam ulaşan: 0" ile boş görünüyordu. `BagisIzi.uyari` ve `izlenebilir`: neden açıkça yazılır.
+- **H15-4** Takip kodu yalnızca `BG-00012`, `12` biçimlerinde tanınıyordu; `BG00012`, `BG 00012`, `BG_00012`, uzun tire (`BG–00012`) ve `#12` de tanınır. Boş kodda "bulunamadı" yerine "Takip kodu yazın (ör. BG-00001) ya da listeden seçin".
+- `tests/test_sinir_durumlari.py` → `TakipKoduTestleri` (4 test). Toplam 252.
+
 ## [1.0.1] — 30.11.2026 · Final sonrası yama: testler ve belge (etiket: `v1.0.1`)
 
 Uygulama kodu değişmedi; frontend `v1.0.0` ve masaüstü exe aynı kalır.

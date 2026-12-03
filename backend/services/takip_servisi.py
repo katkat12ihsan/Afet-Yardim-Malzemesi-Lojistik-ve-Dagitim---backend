@@ -50,9 +50,13 @@ def takip_kodu(bagis_id: int) -> str:
 
 
 def koddan_bagis_id(kod: str) -> Optional[int]:
-    kod = (kod or "").strip().upper().replace(" ", "")
-    if kod.startswith("BG-"):
-        kod = kod[3:]
+    """'BG-00012', 'bg-12', '12' -> 12. Hafta 15 sonrası (v1.0.2): 'BG00012', 'BG 00012', 'BG_00012',
+    Word'den kopyalanan uzun tire ('BG–00012') ve '#12' de tanınır; kullanıcı kodu nasıl yazarsa yazsın."""
+    kod = (kod or "").strip().upper()
+    for ayrac in (" ", "-", "–", "—", "_", "#", "."):
+        kod = kod.replace(ayrac, "")
+    if kod.startswith("BG"):
+        kod = kod[2:]
     return int(kod) if kod.isdigit() else None
 
 
@@ -136,6 +140,11 @@ class BagisIzi:
     kalemler: tuple[KalemIzi, ...] = field(default=())
     not_: str = ("Dağılım tahminidir: aynı depodaki aynı malzemenin bağışları karışır, "
                  "ilk giren ilk çıkar (FIFO) kabul edilir.")
+    uyari: str = ""                # v1.0.2: iz çıkarılamıyorsa nedeni (ekranda boş tablo yerine)
+
+    @property
+    def izlenebilir(self) -> bool:
+        return any(k.dagilim for k in self.kalemler)
 
 
 @dataclass(frozen=True)
@@ -353,6 +362,8 @@ class TakipServisi:
     def bagis_izi(self, token: str, bagis: int | str) -> BagisIzi:
         """Bağış numarası ya da takip kodu (BG-00012) -> kalemlerin tahmini (FIFO) dağılımı."""
         kullanici = self._yetki(token)
+        if not isinstance(bagis, int) and not (bagis or "").strip():
+            raise DogrulamaHatasi("Takip kodu yazın (ör. BG-00001) ya da soldaki listeden bir bağış seçin.")
         bagis_id = bagis if isinstance(bagis, int) else koddan_bagis_id(bagis)
         b = self._sorgu("""SELECT b.id, b.tarih, b.depo_id, bc.ad AS bagisci, d.ad AS depo FROM bagis b
                            JOIN bagisci bc ON bc.id = b.bagisci_id JOIN depo d ON d.id = b.depo_id WHERE b.id = ?""",
@@ -394,7 +405,12 @@ class TakipServisi:
                         satirlar.append(IzSatiri("diger_cikis", miktar, tarih=cikis["tarih"],
                                                  aciklama=cikis["aciklama"] or cikis["tur"]))
             kalem_izleri.append(KalemIzi(k["malzeme"], k["birim"], k["miktar"], tuple(self._birlestir(satirlar))))
-        return BagisIzi(b["id"], takip_kodu(b["id"]), b["bagisci"], b["depo"], b["tarih"], tuple(kalem_izleri))
+        uyari = "" if any(k.dagilim for k in kalem_izleri) else (
+            "Bu bağışın stoğa giriş hareketi kayıtlı değil: bağış, takip kaydı başlamadan önce (stoğun 'Açılış' "
+            "devriyle girildiği dönemde) oluşturulmuş eski bir kayıt. Kalemleri görünür ama nereye gittiği "
+            "izlenemez. Bağış Girişi'nden girilen her yeni bağış izlenir.")
+        return BagisIzi(b["id"], takip_kodu(b["id"]), b["bagisci"], b["depo"], b["tarih"], tuple(kalem_izleri),
+                        uyari=uyari)
 
     @staticmethod
     def _birlestir(satirlar: list[IzSatiri]) -> list[IzSatiri]:

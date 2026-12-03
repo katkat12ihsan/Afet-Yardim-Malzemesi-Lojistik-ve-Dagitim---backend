@@ -398,5 +398,45 @@ class OnerilenTestler(SinirTesti):
         self.assertFalse(kritik.okundu)                                  # yeniden dikkat çekiyor
 
 
+# ========================================== v1.0.2: takip kodu yazılışları ve izlenemeyen eski bağış
+class TakipKoduTestleri(SinirTesti):
+    def setUp(self):
+        super().setUp()
+        self.takip = TakipServisi(self.db, self.kimlik, self.esl)
+
+    def test_kod_yazilislari(self):
+        from backend.services.takip_servisi import koddan_bagis_id
+        for metin in ("BG-00007", "bg-7", "7", "BG00007", "BG 00007", "BG_00007", "BG–00007", "#7", " bg-00007 "):
+            with self.subTest(metin=metin):
+                self.assertEqual(koddan_bagis_id(metin), 7)
+        for metin in ("", "BG-", "abc", "BG-7a"):
+            with self.subTest(metin=metin):
+                self.assertIsNone(koddan_bagis_id(metin))
+
+    def test_bos_kod_anlasilir_mesaj(self):
+        with self.assertRaises(DogrulamaHatasi) as h:
+            self.takip.bagis_izi(self.yonetici, "   ")
+        self.assertIn("Takip kodu yazın", str(h.exception))
+
+    def test_giris_hareketi_olmayan_eski_bagis_nedenini_soyler(self):
+        """Gerçek veritabanında Hafta 6 döneminden kalan bağışlar: kayıt var, stoğa giriş hareketi yok."""
+        with islem(self.db):
+            bagis_id = self.db.execute("INSERT INTO bagis (bagisci_id, depo_id, tarih, aciklama) VALUES (1, ?, ?, '')",
+                                       (self.depocu_depo, "2026-10-01T10:00:00")).lastrowid
+            self.db.execute("INSERT INTO bagis_kalemi (bagis_id, malzeme_id, miktar) VALUES (?, ?, 100)",
+                            (bagis_id, self.m["Battaniye"]))
+        iz = self.takip.bagis_izi(self.yonetici, f"BG{bagis_id:05d}")
+        self.assertFalse(iz.izlenebilir)
+        self.assertIn("giriş hareketi kayıtlı değil", iz.uyari)
+        self.assertEqual([k.malzeme for k in iz.kalemler], ["Battaniye"])
+
+    def test_yeni_bagis_izlenebilir_uyari_yok(self):
+        b = self.bagis.bagis_kaydet(self.depocu, self.depocu_depo, [KalemGirdisi(self.m["Battaniye"], 5)],
+                                    yeni_bagisci={"ad": "İz Testi", "tur": "Bireysel"})
+        iz = self.takip.bagis_izi(self.yonetici, f"BG {b.id:05d}")
+        self.assertTrue(iz.izlenebilir)
+        self.assertEqual(iz.uyari, "")
+
+
 if __name__ == "__main__":
     unittest.main()
